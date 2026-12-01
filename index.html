@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="appTitle">사이버 제단 (Digital Cyber Altar)</title>
     <!-- Tailwind CSS -->
+    <!-- 주의: Tailwind Play CDN은 개발/프로토타입용. 배포 시에는 Tailwind CLI로 CSS를 빌드해 교체 권장 -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 버전 고정: @latest는 새 메이저 버전이 나오면 아이콘 이름이 바뀌어 예고 없이 깨질 수 있음 -->
+    <script src="https://unpkg.com/lucide@1.24.0/dist/umd/lucide.min.js"></script>
+    <!-- Pretendard는 Google Fonts에 없어서 공식 jsDelivr CDN 사용 (페이지에 쓰인 글자만 내려받는 동적 서브셋) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Pretendard:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&display=swap');
 
         :root {
             --bg-primary: #12131C;
@@ -45,7 +49,7 @@
         }
 
         body {
-            font-family: 'Pretendard', sans-serif;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
             background-color: var(--bg-primary);
             color: var(--text-color);
             transition: background-color 0.4s ease, color 0.4s ease;
@@ -73,7 +77,8 @@
             cursor: grab;
             user-select: none;
             touch-action: none;
-            transition: transform 0.1s ease, box-shadow 0.2s ease;
+            transition: box-shadow 0.2s ease;
+            transform-origin: center center;
         }
 
         .altar-item:active {
@@ -244,7 +249,7 @@
         <aside class="glass-panel md:w-64 z-20 flex-shrink-0 flex flex-col p-3 border-b md:border-b-0 md:border-r border-white/10 max-h-[30vh] md:max-h-none overflow-y-auto">
             <div class="flex items-center justify-between mb-2">
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> <span data-i18n="addTools">도구 추가</span>
+                    <i data-lucide="circle-plus" class="w-3.5 h-3.5"></i> <span data-i18n="addTools">도구 추가</span>
                 </h2>
                 <span class="text-[10px] text-slate-500" data-i18n="placeOnAltarNotice">클릭하여 제단에 배치</span>
             </div>
@@ -277,7 +282,7 @@
                 </button>
 
                 <button onclick="addAltarItem('wand')" class="flex flex-col items-center justify-center p-2.5 rounded-xl bg-white/5 hover:bg-purple-500/10 border border-white/5 hover:border-purple-500/30 text-xs text-slate-300 transition group">
-                    <i data-lucide="wand-2" class="w-5 h-5 mb-1 text-emerald-400 group-hover:scale-110 transition"></i>
+                    <i data-lucide="wand-sparkles" class="w-5 h-5 mb-1 text-emerald-400 group-hover:scale-110 transition"></i>
                     <span data-i18n="tools.wand">완드</span>
                 </button>
 
@@ -323,7 +328,7 @@
             <!-- 선택된 아이템 전용 커스텀 설정 패널 -->
             <div id="item-inspector" class="absolute bottom-4 left-1/2 -translate-x-1/2 glass-panel rounded-2xl px-4 py-2.5 hidden flex-wrap items-center gap-3 z-30 shadow-2xl border border-purple-500/30 max-w-[95%] sm:max-w-none">
                 <span id="inspector-title" class="text-xs font-semibold text-purple-200 flex items-center gap-1.5">
-                    <i data-lucide="sliders" class="w-3.5 h-3.5"></i> <span data-i18n="inspector.title">아이템 설정</span>
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> <span data-i18n="inspector.title">아이템 설정</span>
                 </span>
 
                 <!-- 회전 제어 슬라이더 & 버튼 -->
@@ -384,7 +389,7 @@
 
     <!-- 룬 점(Rune Reading) 모달 -->
     <div id="rune-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="glass-panel max-w-xl w-full rounded-2xl p-6 relative border border-amber-500/30 shadow-2xl flex flex-col max-h-[90vh]">
+        <div class="glass-panel max-w-3xl w-full rounded-2xl p-6 relative border border-amber-500/30 shadow-2xl flex flex-col max-h-[90vh]">
             <!-- 닫기 버튼 -->
             <button id="close-rune-modal-btn" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -528,6 +533,8 @@
                 moonPhaseCalculating: "달의 위상 계산 중...",
                 sabbatInfo: "사밧 정보",
                 sabbatSeasonPrefix: "현재 시즌: ",
+                sabbatNextPrefix: "다음 ",
+                sabbatTodayPrefix: "오늘은 ",
                 runeReading: "룬 점 리딩",
                 export: "내보내기",
                 import: "불러오기",
@@ -583,6 +590,7 @@
                     redraw: "다시 뽑기",
                     answerYes: "YES (긍정 / 진행)",
                     answerNo: "NO (신중 / 보류)",
+                    answerMaybe: "MAYBE (상황에 따라 / 재고)",
                     reversed: "역방향",
                     upright: "정방향",
                     labels3: ["1. 과거", "2. 현재", "3. 미래"],
@@ -607,13 +615,15 @@
                     apply: "적용"
                 },
                 messages: {
-                    saved: "현재 제단 배치와 테마가 성공적으로 저장되었습니다.",
+                    saved: "저장했습니다. (변경 사항은 자동으로 저장됩니다)",
                     importSuccess: "제단 데이터를 성공적으로 불러왔습니다!",
                     importError: "올바르지 않은 제단 데이터 파일입니다.",
                     parseError: "파일을 파싱하는 중 오류가 발생했습니다.",
                     clearConfirm: "제단의 모든 도구를 지우시겠습니까?",
                     clearJournalConfirm: "작성하신 노트를 지우시겠습니까?",
-                    runeSaved: "룬 점 결과가 리추얼 노트에 기록되었습니다."
+                    runeSaved: "룬 점 결과가 리추얼 노트에 기록되었습니다.",
+                    importSkipped: "(형식이 잘못된 항목 {n}개는 제외했습니다)",
+                    fileTooLarge: "파일이 너무 큽니다 (최대 2MB)."
                 }
             },
             en: {
@@ -622,6 +632,8 @@
                 moonPhaseCalculating: "Calculating Moon Phase...",
                 sabbatInfo: "Sabbat Info",
                 sabbatSeasonPrefix: "Current Season: ",
+                sabbatNextPrefix: "Next: ",
+                sabbatTodayPrefix: "Today is ",
                 runeReading: "Rune Reading",
                 export: "Export",
                 import: "Import",
@@ -677,6 +689,7 @@
                     redraw: "Redraw",
                     answerYes: "YES (Affirmative)",
                     answerNo: "NO (Caution / Hold)",
+                    answerMaybe: "MAYBE (Depends / Reconsider)",
                     reversed: "Reversed",
                     upright: "Upright",
                     labels3: ["1. Past", "2. Present", "3. Future"],
@@ -701,110 +714,89 @@
                     apply: "Apply"
                 },
                 messages: {
-                    saved: "Your altar layout and theme have been saved successfully.",
+                    saved: "Saved. (Changes are also saved automatically)",
                     importSuccess: "Altar data imported successfully!",
                     importError: "Invalid altar data file.",
                     parseError: "An error occurred while parsing the file.",
                     clearConfirm: "Are you sure you want to clear all tools from the altar?",
                     clearJournalConfirm: "Are you sure you want to clear your notes?",
-                    runeSaved: "Rune reading results have been saved to your Ritual Notes."
+                    runeSaved: "Rune reading results have been saved to your Ritual Notes.",
+                    importSkipped: "({n} invalid item(s) were skipped)",
+                    fileTooLarge: "File is too large (max 2MB)."
                 }
             }
         };
 
         let currentLang = 'ko';
-        let translations = { ...embeddedTranslations };
+        const translations = { ko: embeddedTranslations.ko, en: embeddedTranslations.en };
+        const loadedLangFiles = new Set();
 
-        // --- 다국어 시스템 코어 함수 ---
         function getNestedTranslation(obj, keyPath) {
             return keyPath.split('.').reduce((acc, part) => acc && acc[part], obj);
         }
 
-        async function loadLanguageData(lang) {
-            try {
-                const response = await fetch(`./${lang}.json`);
-                if (response.ok) {
-                    const data = await response.json();
-                    translations[lang] = data;
-                }
-            } catch (e) {
-                // 외부 파일 없을 시 내장(embedded) 데이터 사용
+        // 외부 ko.json/en.json에 일부 키만 있어도 나머지는 내장 데이터로 채움
+        function deepMerge(base, extra) {
+            const out = { ...base };
+            for (const [k, v] of Object.entries(extra || {})) {
+                const bothObjects = v && typeof v === 'object' && !Array.isArray(v) && base[k] && typeof base[k] === 'object';
+                out[k] = bothObjects ? deepMerge(base[k], v) : v;
             }
-            applyLanguage(lang);
+            return out;
         }
 
-        function applyLanguage(lang) {
-            currentLang = lang;
-            localStorage.setItem('altar_lang', lang);
-            document.documentElement.lang = lang;
-
-            const t = translations[lang] || embeddedTranslations[lang];
-
-            // 텍스트 변환 ([data-i18n])
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                const text = getNestedTranslation(t, key);
-                if (text) el.innerText = text;
+        function tr() { return translations[currentLang] || embeddedTranslations.ko; }
+        const warnedIcons = new Set();
+        function refreshIcons() {
+            if (!window.lucide) return;
+            lucide.createIcons();
+            document.querySelectorAll('i[data-lucide]').forEach(el => {
+                const name = el.getAttribute('data-lucide');
+                if (!warnedIcons.has(name)) {
+                    warnedIcons.add(name);
+                    console.warn(`[altar] 아이콘 "${name}"을(를) 찾을 수 없습니다. lucide 버전/아이콘 이름을 확인하세요.`);
+                }
             });
-
-            // Placeholder 변환 ([data-i18n-placeholder])
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-i18n-placeholder');
-                const placeholder = getNestedTranslation(t, key);
-                if (placeholder) el.placeholder = placeholder;
-            });
-
-            // 언어 변경 버튼 라벨 갱신
-            const langText = document.getElementById('lang-toggle-text');
-            if (langText) langText.innerText = lang === 'ko' ? 'EN' : 'KO';
-
-            // 동적 UI 요소 업데이트
-            calculateMoonAndSabbat();
-            renderCrystalPresets();
-            if (state.selectedItemId) selectItem(state.selectedItemId);
         }
 
-        function toggleLanguage() {
-            const nextLang = currentLang === 'ko' ? 'en' : 'ko';
-            loadLanguageData(nextLang);
-        }
+        // =====================================================================
+        // [순수 로직 구간] DOM을 전혀 쓰지 않는 계산/검증 코드만 모아 둡니다.
+        // test-logic.mjs 가 아래 두 표시 사이만 잘라내서 Node로 테스트합니다.
+        // 브라우저 콘솔에서는 runSelfTests() 로 같은 테스트를 돌릴 수 있습니다.
+        // =====================================================================
+        // @logic-start
+        const ITEM_TYPES = ['candle', 'incense', 'chalice', 'pentacle', 'crystal', 'wand', 'athame', 'bell', 'bowl'];
+        const THEME_NAMES = ['minimal', 'dark', 'earthy'];
 
-        function getInitialLanguage() {
-            const saved = localStorage.getItem('altar_lang');
-            if (saved) return saved;
-            const userLang = (navigator.language || navigator.userLanguage || 'ko').toLowerCase();
-            return userLang.startsWith('ko') ? 'ko' : 'en';
-        }
-
-        // --- 24개 고대 엘더 푸사르크 룬 데이터베이스 ---
+        // polarity: YES/NO 판정용 의미 극성 (positive / negative / neutral)
+        // 해석 전통마다 차이가 있으니 필요하면 여기만 고치면 됩니다.
         const RUNE_DATABASE = [
-            { symbol: 'ᚠ', name: 'Fehu', krName: '페후', reversible: true },
-            { symbol: 'ᚢ', name: 'Uruz', krName: '우루즈', reversible: true },
-            { symbol: 'ᚦ', name: 'Thurisaz', krName: '투리사즈', reversible: true },
-            { symbol: 'ᚨ', name: 'Ansuz', krName: '안수즈', reversible: true },
-            { symbol: 'ᚱ', name: 'Raidho', krName: '라이도', reversible: true },
-            { symbol: 'ᚲ', name: 'Kenaz', krName: '케나즈', reversible: true },
-            { symbol: 'ᚷ', name: 'Gebo', krName: '게보', reversible: false },
-            { symbol: 'ᚹ', name: 'Wunjo', krName: '운조', reversible: true },
-            { symbol: 'ᚺ', name: 'Hagalaz', krName: '하갈라즈', reversible: false },
-            { symbol: 'ᚾ', name: 'Nauthiz', krName: '나우티즈', reversible: false },
-            { symbol: 'ᛁ', name: 'Isa', krName: '이사', reversible: false },
-            { symbol: 'ᛃ', name: 'Jera', krName: '제라', reversible: false },
-            { symbol: 'ᛇ', name: 'Eihwaz', krName: '아이와즈', reversible: false },
-            { symbol: 'ᛈ', name: 'Perthro', krName: '페르스로', reversible: true },
-            { symbol: 'ᛉ', name: 'Algiz', krName: '알기즈', reversible: true },
-            { symbol: 'ᛋ', name: 'Sowilo', krName: '소울루', reversible: false },
-            { symbol: 'ᛏ', name: 'Tiwaz', krName: '티와즈', reversible: true },
-            { symbol: 'ᛒ', name: 'Berkano', krName: '베르카노', reversible: true },
-            { symbol: 'ᛖ', name: 'Ehwaz', krName: '에와즈', reversible: true },
-            { symbol: 'ᛗ', name: 'Mannaz', krName: '마나즈', reversible: true },
-            { symbol: 'ᛚ', name: 'Laguz', krName: '라구즈', reversible: true },
-            { symbol: 'ᛝ', name: 'Ingwaz', krName: '잉구즈', reversible: false },
-            { symbol: 'ᛟ', name: 'Othala', krName: '오살라', reversible: true },
-            { symbol: 'ᛞ', name: 'Dagaz', krName: '다가즈', reversible: false }
+            { symbol: 'ᚠ', name: 'Fehu',     krName: '페후',     reversible: true,  polarity: 'positive' },
+            { symbol: 'ᚢ', name: 'Uruz',     krName: '우루즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᚦ', name: 'Thurisaz', krName: '투리사즈', reversible: true,  polarity: 'neutral' },
+            { symbol: 'ᚨ', name: 'Ansuz',    krName: '안수즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᚱ', name: 'Raidho',   krName: '라이도',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᚲ', name: 'Kenaz',    krName: '케나즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᚷ', name: 'Gebo',     krName: '게보',     reversible: false, polarity: 'positive' },
+            { symbol: 'ᚹ', name: 'Wunjo',    krName: '운조',     reversible: true,  polarity: 'positive' },
+            { symbol: 'ᚺ', name: 'Hagalaz',  krName: '하갈라즈', reversible: false, polarity: 'negative' },
+            { symbol: 'ᚾ', name: 'Nauthiz',  krName: '나우티즈', reversible: false, polarity: 'negative' },
+            { symbol: 'ᛁ', name: 'Isa',      krName: '이사',     reversible: false, polarity: 'negative' },
+            { symbol: 'ᛃ', name: 'Jera',     krName: '제라',     reversible: false, polarity: 'positive' },
+            { symbol: 'ᛇ', name: 'Eihwaz',   krName: '아이와즈', reversible: false, polarity: 'neutral' },
+            { symbol: 'ᛈ', name: 'Perthro',  krName: '페르스로', reversible: true,  polarity: 'neutral' },
+            { symbol: 'ᛉ', name: 'Algiz',    krName: '알기즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛋ', name: 'Sowilo',   krName: '소울루',   reversible: false, polarity: 'positive' },
+            { symbol: 'ᛏ', name: 'Tiwaz',    krName: '티와즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛒ', name: 'Berkano',  krName: '베르카노', reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛖ', name: 'Ehwaz',    krName: '에와즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛗ', name: 'Mannaz',   krName: '마나즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛚ', name: 'Laguz',    krName: '라구즈',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛝ', name: 'Ingwaz',   krName: '잉구즈',   reversible: false, polarity: 'positive' },
+            { symbol: 'ᛟ', name: 'Othala',   krName: '오살라',   reversible: true,  polarity: 'positive' },
+            { symbol: 'ᛞ', name: 'Dagaz',    krName: '다가즈',   reversible: false, polarity: 'positive' }
         ];
 
-        // --- 1. 대표 원석 데이터베이스 ---
         const CRYSTAL_PRESETS = [
             { id: 'amethyst', name: { ko: '자수정 (Amethyst)', en: 'Amethyst' }, desc: { ko: '영성, 영적 보호, 명상', en: 'Spirituality, Protection, Meditation' }, color: '#C084FC', aura: 'rgba(192, 132, 252, 0.7)', bg: 'rgba(192, 132, 252, 0.15)', border: 'rgba(192, 132, 252, 0.4)' },
             { id: 'rosequartz', name: { ko: '장미수정 (Rose Quartz)', en: 'Rose Quartz' }, desc: { ko: '사랑, 자애, 정서적 치유', en: 'Love, Self-Compassion, Emotional Healing' }, color: '#F472B6', aura: 'rgba(244, 114, 182, 0.7)', bg: 'rgba(244, 114, 182, 0.15)', border: 'rgba(244, 114, 182, 0.4)' },
@@ -814,7 +806,320 @@
             { id: 'lapis', name: { ko: '청금석 (Lapis Lazuli)', en: 'Lapis Lazuli' }, desc: { ko: '지혜, 직관, 진실', en: 'Wisdom, Intuition, Truth' }, color: '#38BDF8', aura: 'rgba(56, 189, 248, 0.7)', bg: 'rgba(56, 189, 248, 0.15)', border: 'rgba(56, 189, 248, 0.4)' }
         ];
 
-        // --- 2. 앱 상태 관리 ---
+        const MOON_PHASE_NAMES = {
+            ko: ["신월 (New Moon)", "초승달 (Waxing Crescent)", "상현달 (First Quarter)", "차오르는 달 (Waxing Gibbous)", "보름달 (Full Moon)", "기울어지는 달 (Waning Gibbous)", "하현달 (Last Quarter)", "그믐달 (Waning Crescent)"],
+            en: ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"]
+        };
+
+        // 북반구 기준. 춘분/하지/추분/동지는 해마다 ±1일 달라질 수 있음
+        const SABBATS = [
+            { id: 'imbolc', m: 2, d: 1 }, { id: 'ostara', m: 3, d: 20 }, { id: 'beltane', m: 5, d: 1 },
+            { id: 'litha', m: 6, d: 21 }, { id: 'lughnasadh', m: 8, d: 1 }, { id: 'mabon', m: 9, d: 22 },
+            { id: 'samhain', m: 10, d: 31 }, { id: 'yule', m: 12, d: 21 }
+        ];
+        const SABBAT_NAMES = {
+            ko: { imbolc: '임볼크 (Imbolc)', ostara: '오스타라 (Ostara)', beltane: '벨테인 (Beltane)', litha: '리사 (Litha)', lughnasadh: '루나사 (Lughnasadh)', mabon: '마본 (Mabon)', samhain: '삼하인 (Samhain)', yule: '율 (Yule)' },
+            en: { imbolc: 'Imbolc', ostara: 'Ostara', beltane: 'Beltane', litha: 'Litha', lughnasadh: 'Lughnasadh', mabon: 'Mabon', samhain: 'Samhain', yule: 'Yule' }
+        };
+
+        // ---------- [1] 보안: 이스케이프 & 입력 검증 ----------
+        function escapeHTML(str) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+            return String(str).replace(/[&<>"']/g, ch => map[ch]);
+        }
+
+        function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }
+        function toNumber(v, fallback) { const n = Number(v); return (v !== null && v !== '' && Number.isFinite(n)) ? n : fallback; }
+
+        const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+        const SAFE_ID = /^item-[A-Za-z0-9-]{1,40}$/;
+        const MAX_NAME_LEN = 40;
+
+        function newItemId() { return 'item-' + Date.now() + '-' + Math.floor(Math.random() * 100000); }
+        function getPreset(id) { return CRYSTAL_PRESETS.find(p => p.id === id) || CRYSTAL_PRESETS[0]; }
+        function withAlpha(rgba, alpha) { return rgba.replace(/,\s*[\d.]+\s*\)$/, `, ${alpha})`); }
+
+        // 외부에서 들어온 아이템 1개를 "허용된 값만 가진 새 객체"로 다시 만든다.
+        // 원본 객체를 그대로 쓰지 않는 것이 핵심 (모르는 필드는 전부 버려짐)
+        function sanitizeItem(raw, opts = {}) {
+            if (!raw || typeof raw !== 'object') return null;
+            if (!ITEM_TYPES.includes(raw.type)) return null;
+
+            const preset = getPreset(raw.crystalType);
+            let x = toNumber(raw.x, 50);
+            let y = toNumber(raw.y, 50);
+            if (opts.legacyPx) {
+                // v1 파일: 좌상단 px 좌표 → v2: 캔버스 대비 중심점 % 좌표
+                const w = opts.canvasWidth || 800;
+                const h = opts.canvasHeight || 600;
+                x = (toNumber(raw.x, w / 2 - 30) + 30) / w * 100;
+                y = (toNumber(raw.y, h / 2 - 40) + 40) / h * 100;
+            }
+
+            let customName = typeof raw.customName === 'string' ? raw.customName.trim().slice(0, MAX_NAME_LEN) : null;
+            // 프리셋 이름과 같으면 null → 언어를 바꾸면 이름도 자동 번역됨
+            if (customName === preset.name.ko || customName === preset.name.en) customName = null;
+
+            return {
+                id: SAFE_ID.test(raw.id) ? raw.id : newItemId(),
+                type: raw.type,
+                x: clamp(x, 0, 100),
+                y: clamp(y, 0, 100),
+                rotation: ((Math.round(toNumber(raw.rotation, 0)) % 360) + 360) % 360,
+                active: raw.active !== false,
+                color: HEX_COLOR.test(raw.color) ? raw.color : '#f59e06',
+                crystalType: preset.id,
+                customName: customName || null
+            };
+        }
+
+        // 파일/로컬스토리지 전체 데이터 검증. 실패하면 null
+        function sanitizeAltarData(data, opts = {}) {
+            let rawItems = [], theme = null, journal = null, legacyPx = false;
+            if (Array.isArray(data)) {
+                rawItems = data;
+                legacyPx = true;
+            } else if (data && typeof data === 'object') {
+                rawItems = Array.isArray(data.items) ? data.items : [];
+                legacyPx = !(parseInt(String(data.version || '1'), 10) >= 2);
+                if (THEME_NAMES.includes(data.theme)) theme = data.theme;
+                if (typeof data.journal === 'string') journal = data.journal.slice(0, 100000);
+            } else {
+                return null;
+            }
+
+            const seen = new Set();
+            const items = [];
+            for (const raw of rawItems.slice(0, 200)) {
+                const item = sanitizeItem(raw, { ...opts, legacyPx });
+                if (!item) continue;
+                if (seen.has(item.id)) item.id = newItemId();
+                seen.add(item.id);
+                items.push(item);
+            }
+            return { items, theme, journal, skipped: rawItems.length - items.length };
+        }
+
+        // ---------- [2] 도메인 로직 ----------
+        // Fisher–Yates: 모든 순열이 같은 확률로 나옴
+        function shuffle(arr, rand = Math.random) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(rand() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        // 룬 의미: 현대 룬 점술에서 널리 쓰이는 일반적 해석 (전통/저자마다 차이 있음)
+        // keyword: 핵심어 / up: 정방향 / rev: 역방향 (역방향이 없는 룬은 null)
+        const RUNE_MEANINGS = {
+            Fehu:     { keyword: { ko: '재물 · 풍요', en: 'Wealth · Abundance' },
+                        up:  { ko: '노력이 결실을 맺고 자원이 늘어납니다. 얻은 것을 나누면 흐름이 이어집니다.', en: 'Effort bears fruit and resources grow. Sharing what you gain keeps the flow going.' },
+                        rev: { ko: '손실이나 낭비를 경계하세요. 집착이 오히려 풍요를 막고 있을 수 있습니다.', en: 'Beware of loss or waste. Clinging too tightly may be blocking abundance.' } },
+            Uruz:     { keyword: { ko: '원초적 힘 · 활력', en: 'Primal Strength · Vitality' },
+                        up:  { ko: '몸과 마음에 힘이 차오릅니다. 변화를 밀어붙일 용기가 있는 때입니다.', en: 'Strength rises in body and mind. You have the courage to push change forward.' },
+                        rev: { ko: '기력이 떨어지거나 힘을 잘못된 곳에 쓰고 있습니다. 휴식과 회복이 먼저입니다.', en: 'Energy is low or misdirected. Rest and recovery come first.' } },
+            Thurisaz: { keyword: { ko: '가시 · 방어', en: 'Thorn · Defense' },
+                        up:  { ko: '장애물 앞에서 결단이 필요합니다. 방어하되 성급하게 공격하지 마세요.', en: 'A decision is needed before an obstacle. Defend yourself, but do not strike in haste.' },
+                        rev: { ko: '충동적인 행동이나 원치 않는 갈등을 조심하세요. 지금은 물러설 때일 수 있습니다.', en: 'Watch for impulsive actions or unwanted conflict. This may be a time to step back.' } },
+            Ansuz:    { keyword: { ko: '메시지 · 지혜', en: 'Message · Wisdom' },
+                        up:  { ko: '중요한 조언이나 영감이 찾아옵니다. 말과 글, 대화에 귀 기울이세요.', en: 'Important advice or inspiration arrives. Pay attention to words and conversations.' },
+                        rev: { ko: '오해나 잘못된 정보에 주의하세요. 들은 말을 한 번 더 확인하세요.', en: 'Beware of misunderstanding or misinformation. Double-check what you hear.' } },
+            Raidho:   { keyword: { ko: '여정 · 이동', en: 'Journey · Movement' },
+                        up:  { ko: '일이 올바른 방향과 리듬으로 움직입니다. 여행이나 이동에 좋은 기운입니다.', en: 'Things move in the right direction and rhythm. A good sign for travel or moving.' },
+                        rev: { ko: '지연이나 계획 차질이 생길 수 있습니다. 경로를 다시 점검하세요.', en: 'Delays or disrupted plans are possible. Re-check your route.' } },
+            Kenaz:    { keyword: { ko: '횃불 · 통찰', en: 'Torch · Insight' },
+                        up:  { ko: '어둠 속에 빛이 비칩니다. 창조성과 열정이 깨어나는 때입니다.', en: 'Light shines into the dark. Creativity and passion awaken.' },
+                        rev: { ko: '영감이 막히거나 무언가가 끝나갑니다. 꺼진 불을 억지로 붙잡지 마세요.', en: 'Inspiration is blocked or something is ending. Do not cling to a fire that has gone out.' } },
+            Gebo:     { keyword: { ko: '선물 · 교환', en: 'Gift · Exchange' },
+                        up:  { ko: '주고받음이 균형을 이룹니다. 협력, 동반자 관계, 감사에 좋은 기운입니다.', en: 'Giving and receiving are in balance. Favors partnership, cooperation and gratitude.' },
+                        rev: null },
+            Wunjo:    { keyword: { ko: '기쁨 · 조화', en: 'Joy · Harmony' },
+                        up:  { ko: '기쁨과 성취감이 찾아옵니다. 주변과 조화를 이루고 있습니다.', en: 'Joy and fulfilment arrive. You are in harmony with those around you.' },
+                        rev: { ko: '불만이나 소외감이 느껴질 수 있습니다. 무엇이 기쁨을 가로막는지 살펴보세요.', en: 'Discontent or isolation may arise. Look at what is blocking your joy.' } },
+            Hagalaz:  { keyword: { ko: '우박 · 파괴', en: 'Hail · Disruption' },
+                        up:  { ko: '통제할 수 없는 혼란이 닥칠 수 있습니다. 무너진 자리에서 새로 지을 기회가 생깁니다.', en: 'Uncontrollable disruption may strike. What breaks down makes room to rebuild.' },
+                        rev: null },
+            Nauthiz:  { keyword: { ko: '결핍 · 필요', en: 'Need · Constraint' },
+                        up:  { ko: '제약과 결핍 속에서 인내가 시험받습니다. 정말 필요한 것이 무엇인지 드러납니다.', en: 'Patience is tested by limits and lack. What you truly need becomes clear.' },
+                        rev: null },
+            Isa:      { keyword: { ko: '얼음 · 정지', en: 'Ice · Standstill' },
+                        up:  { ko: '일이 얼어붙은 듯 멈춰 있습니다. 억지로 움직이기보다 기다리며 내면을 돌보세요.', en: 'Things are frozen in place. Rather than forcing movement, wait and tend to yourself.' },
+                        rev: null },
+            Jera:     { keyword: { ko: '수확 · 순환', en: 'Harvest · Cycle' },
+                        up:  { ko: '꾸준히 해 온 일이 때가 되어 결실을 맺습니다. 서두르지 않아도 됩니다.', en: 'Steady effort pays off in its season. There is no need to rush.' },
+                        rev: null },
+            Eihwaz:   { keyword: { ko: '주목 · 인내', en: 'Yew · Endurance' },
+                        up:  { ko: '끈기가 당신을 지켜줍니다. 끝과 시작이 맞닿은 전환기를 지나고 있습니다.', en: 'Endurance protects you. You are passing through a turning point where endings meet beginnings.' },
+                        rev: null },
+            Perthro:  { keyword: { ko: '운명의 컵 · 미지', en: 'Lot Cup · Mystery' },
+                        up:  { ko: '아직 드러나지 않은 것이 있습니다. 직관을 믿고 우연에 열려 있으세요.', en: 'Something is still hidden. Trust your intuition and stay open to chance.' },
+                        rev: { ko: '기대가 어긋나거나 비밀이 짐이 됩니다. 확실하지 않은 일에 무리하게 걸지 마세요.', en: 'Expectations fall short or secrets weigh on you. Do not gamble on the uncertain.' } },
+            Algiz:    { keyword: { ko: '보호 · 수호', en: 'Protection · Sanctuary' },
+                        up:  { ko: '보호받고 있습니다. 직감이 위험을 알려줄 테니 경계를 늦추지 마세요.', en: 'You are protected. Your instincts will warn you, so stay alert.' },
+                        rev: { ko: '방어가 약해져 있습니다. 경고 신호를 무시하지 말고 스스로를 지키세요.', en: 'Your defenses are down. Do not ignore warning signs; guard yourself.' } },
+            Sowilo:   { keyword: { ko: '태양 · 성공', en: 'Sun · Success' },
+                        up:  { ko: '빛과 활력이 함께합니다. 목표를 향해 나아가면 성공이 따릅니다.', en: 'Light and vitality are with you. Move toward your goal and success follows.' },
+                        rev: null },
+            Tiwaz:    { keyword: { ko: '정의 · 용기', en: 'Justice · Courage' },
+                        up:  { ko: '옳다고 믿는 길을 용기 있게 가세요. 명예와 원칙이 승리로 이끕니다.', en: 'Follow what you believe is right with courage. Honour and principle lead to victory.' },
+                        rev: { ko: '의욕이 꺾이거나 불공정함을 느낄 수 있습니다. 싸울 가치가 있는 일인지 따져보세요.', en: 'Motivation falters or things feel unfair. Ask whether this fight is worth it.' } },
+            Berkano:  { keyword: { ko: '자작나무 · 탄생', en: 'Birch · Birth' },
+                        up:  { ko: '새로운 시작과 성장이 움틉니다. 돌보고 기르는 일에 좋은 때입니다.', en: 'New beginnings and growth are sprouting. A good time to nurture and care.' },
+                        rev: { ko: '성장이 더디거나 가까운 관계에서 걱정이 생깁니다. 조급해하지 마세요.', en: 'Growth is slow or worries arise close to home. Do not be impatient.' } },
+            Ehwaz:    { keyword: { ko: '말 · 동반', en: 'Horse · Partnership' },
+                        up:  { ko: '믿을 수 있는 동반자와 함께 순조롭게 나아갑니다. 협력이 힘이 됩니다.', en: 'You move forward smoothly with a trusted partner. Cooperation gives strength.' },
+                        rev: { ko: '불신이나 엇박자가 생깁니다. 지금의 방식이나 관계에 변화가 필요할 수 있습니다.', en: 'Mistrust or poor timing appears. Your approach or a partnership may need to change.' } },
+            Mannaz:   { keyword: { ko: '인간 · 자아', en: 'Humanity · Self' },
+                        up:  { ko: '자신을 객관적으로 바라볼 때입니다. 공동체와 협력 속에서 답을 찾습니다.', en: 'A time to see yourself clearly. Answers come through community and cooperation.' },
+                        rev: { ko: '고립되거나 스스로를 속이고 있을 수 있습니다. 타인의 시선도 들어보세요.', en: 'You may be isolated or deceiving yourself. Listen to how others see it.' } },
+            Laguz:    { keyword: { ko: '물 · 직관', en: 'Water · Intuition' },
+                        up:  { ko: '감정과 직관의 흐름을 따르세요. 억지로 거스르지 않을 때 길이 열립니다.', en: 'Follow the flow of emotion and intuition. The way opens when you stop resisting.' },
+                        rev: { ko: '감정에 휩쓸려 판단이 흐려질 수 있습니다. 중요한 결정은 잠시 미루세요.', en: 'Emotions may cloud judgement. Postpone important decisions for now.' } },
+            Ingwaz:   { keyword: { ko: '씨앗 · 완성', en: 'Seed · Completion' },
+                        up:  { ko: '한 단계가 마무리되고 내면에 힘이 쌓였습니다. 휴식 뒤 새로운 출발이 기다립니다.', en: 'A stage is complete and inner strength has gathered. After rest, a new start awaits.' },
+                        rev: null },
+            Othala:   { keyword: { ko: '유산 · 고향', en: 'Heritage · Home' },
+                        up:  { ko: '뿌리와 가족, 물려받은 것에서 안정을 얻습니다. 오래 지킬 가치에 집중하세요.', en: 'Stability comes from roots, family and inheritance. Focus on what is worth keeping.' },
+                        rev: { ko: '낡은 관습에 얽매이거나 소속감이 흔들립니다. 무엇을 내려놓을지 생각해보세요.', en: 'Old habits bind you or your sense of belonging wavers. Consider what to let go.' } },
+            Dagaz:    { keyword: { ko: '새벽 · 돌파', en: 'Dawn · Breakthrough' },
+                        up:  { ko: '긴 밤이 끝나고 새벽이 옵니다. 깨달음과 극적인 전환의 순간입니다.', en: 'The long night ends and dawn breaks. A moment of awakening and dramatic change.' },
+                        rev: null }
+        };
+
+        function getRuneMeaning(rune, isReversed, lang) {
+            const m = RUNE_MEANINGS[rune.name];
+            if (!m) return { keyword: '', text: '' };
+            const pick = obj => (obj && (obj[lang] || obj.en)) || '';
+            return { keyword: pick(m.keyword), text: pick(isReversed && m.rev ? m.rev : m.up) };
+        }
+
+        function getRuneAnswer(rune, isReversed) {
+            if (isReversed) return 'no';
+            return { positive: 'yes', negative: 'no', neutral: 'maybe' }[rune.polarity] || 'maybe';
+        }
+
+        // 기준 신월(2000-01-06 18:14 UTC)로부터 경과 시간을 삭망월로 나눈 나머지 = 월령
+        const SYNODIC_MONTH = 29.530588853;
+        const REF_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14);
+
+        function getMoonAge(date) {
+            const days = (date.getTime() - REF_NEW_MOON_MS) / 86400000;
+            return ((days % SYNODIC_MONTH) + SYNODIC_MONTH) % SYNODIC_MONTH;
+        }
+
+        // 8구간을 각 위상 "중심" 기준으로 나눔 → 신월이 주기 양 끝을 모두 덮음
+        function getMoonPhaseIndex(date) {
+            return Math.floor(getMoonAge(date) / SYNODIC_MONTH * 8 + 0.5) % 8;
+        }
+
+        function getSabbatInfo(date) {
+            const y = date.getFullYear();
+            const today = new Date(y, date.getMonth(), date.getDate());
+            const list = [];
+            for (const yy of [y - 1, y, y + 1]) {
+                for (const s of SABBATS) list.push({ id: s.id, date: new Date(yy, s.m - 1, s.d) });
+            }
+            let current = null, next = null;
+            for (const s of list) {
+                if (s.date <= today) current = s;
+                else { next = s; break; }
+            }
+            return {
+                current: current.id,
+                next: next.id,
+                daysUntilNext: Math.round((next.date - today) / 86400000),
+                isToday: current.date.getTime() === today.getTime()
+            };
+        }
+
+        // ---------- 자체 테스트 ----------
+        function runSelfTests() {
+            const results = [];
+            const check = (name, actual, expected) => {
+                const pass = JSON.stringify(actual) === JSON.stringify(expected);
+                results.push({ name, pass, detail: pass ? '' : `기대 ${JSON.stringify(expected)} / 실제 ${JSON.stringify(actual)}` });
+            };
+
+            // 달: 실제 천문 관측 시각 (UTC). 0=신월, 4=보름
+            check('달: 2024-01-11 신월', getMoonPhaseIndex(new Date('2024-01-11T11:57Z')), 0);
+            check('달: 2024-01-25 보름', getMoonPhaseIndex(new Date('2024-01-25T17:54Z')), 4);
+            check('달: 2024-02-09 신월', getMoonPhaseIndex(new Date('2024-02-09T22:59Z')), 0);
+            check('달: 2024-04-08 신월(개기일식)', getMoonPhaseIndex(new Date('2024-04-08T18:21Z')), 0);
+            check('달: 2025-03-14 보름(개기월식)', getMoonPhaseIndex(new Date('2025-03-14T06:55Z')), 4);
+            check('달: 2025-03-29 신월(부분일식)', getMoonPhaseIndex(new Date('2025-03-29T10:58Z')), 0);
+
+            // 사밧
+            const pick = s => ({ current: s.current, next: s.next, d: s.daysUntilNext });
+            check('사밧: 1/10 → 율, 다음 임볼크 D-22', pick(getSabbatInfo(new Date(2026, 0, 10))), { current: 'yule', next: 'imbolc', d: 22 });
+            check('사밧: 4/15 → 오스타라, 다음 벨테인 D-16', pick(getSabbatInfo(new Date(2026, 3, 15))), { current: 'ostara', next: 'beltane', d: 16 });
+            check('사밧: 7/10 → 리사, 다음 루나사 D-22', pick(getSabbatInfo(new Date(2026, 6, 10))), { current: 'litha', next: 'lughnasadh', d: 22 });
+            check('사밧: 12/1 → 삼하인, 다음 율 D-20', pick(getSabbatInfo(new Date(2026, 11, 1))), { current: 'samhain', next: 'yule', d: 20 });
+            check('사밧: 10/31 당일 표시', getSabbatInfo(new Date(2026, 9, 31)).isToday, true);
+
+            // 룬 YES/NO
+            const rune = n => RUNE_DATABASE.find(r => r.name === n);
+            check('룬: Isa(정체) → NO', getRuneAnswer(rune('Isa'), false), 'no');
+            check('룬: Hagalaz(파괴) → NO', getRuneAnswer(rune('Hagalaz'), false), 'no');
+            check('룬: Nauthiz(결핍) → NO', getRuneAnswer(rune('Nauthiz'), false), 'no');
+            check('룬: Fehu 정방향 → YES', getRuneAnswer(rune('Fehu'), false), 'yes');
+            check('룬: Fehu 역방향 → NO', getRuneAnswer(rune('Fehu'), true), 'no');
+            check('룬: Perthro(미지) → MAYBE', getRuneAnswer(rune('Perthro'), false), 'maybe');
+
+            // 룬 의미 데이터 완전성
+            const missing = [];
+            for (const r of RUNE_DATABASE) {
+                const m = RUNE_MEANINGS[r.name];
+                if (!m) { missing.push(`${r.name}: 데이터 없음`); continue; }
+                for (const lang of ['ko', 'en']) {
+                    if (!m.keyword?.[lang]) missing.push(`${r.name}.keyword.${lang}`);
+                    if (!m.up?.[lang]) missing.push(`${r.name}.up.${lang}`);
+                    if (r.reversible && !m.rev?.[lang]) missing.push(`${r.name}.rev.${lang}`);
+                }
+                if (!r.reversible && m.rev !== null) missing.push(`${r.name}: 역방향 없는 룬인데 rev가 있음`);
+            }
+            check('룬: 24개 모두 한/영 의미 존재', missing, []);
+            check('룬: 역방향 Fehu는 역방향 해석 사용', getRuneMeaning(rune('Fehu'), true, 'ko').text.includes('손실'), true);
+
+            // 셔플 균등성
+            const counts = {};
+            const N = 60000;
+            for (let i = 0; i < N; i++) {
+                const k = shuffle([0, 1, 2]).join('');
+                counts[k] = (counts[k] || 0) + 1;
+            }
+            const maxDev = Math.max(...Object.values(counts).map(c => Math.abs(c - N / 6) / (N / 6)));
+            results.push({ name: '셔플: 6개 순열이 고르게 (편차 5% 이내)', pass: Object.keys(counts).length === 6 && maxDev < 0.05, detail: `최대 편차 ${(maxDev * 100).toFixed(1)}%` });
+
+            // 보안
+            check('보안: escapeHTML', escapeHTML('<img src=x onerror=alert(1)>'), '&lt;img src=x onerror=alert(1)&gt;');
+            const evil = sanitizeAltarData({
+                version: '2.0',
+                theme: 'minimal" onload="x',
+                items: [
+                    { type: 'virus' },
+                    { type: 'candle', id: "x');alert(1);//", color: 'red;background:url(x)', x: 'abc', rotation: 725 },
+                    { type: 'crystal', customName: '<b>hi</b>', crystalType: 'nope' }
+                ]
+            });
+            check('보안: 모르는 type 제거', evil.items.length, 2);
+            check('보안: 위험한 theme 무시', evil.theme, null);
+            check('보안: 위험한 id 재발급', SAFE_ID.test(evil.items[0].id) && evil.items[0].id !== "x');alert(1);//", true);
+            check('보안: 잘못된 색상 → 기본값', evil.items[0].color, '#f59e06');
+            check('보안: 숫자 아닌 좌표 → 중앙', evil.items[0].x, 50);
+            check('보안: 회전 725° → 5°', evil.items[0].rotation, 5);
+            check('보안: 없는 원석 → 자수정', evil.items[1].crystalType, 'amethyst');
+            check('보안: 이름은 글자 그대로 보존', evil.items[1].customName, '<b>hi</b>');
+            check('보안: 파일이 객체/배열이 아니면 거부', sanitizeAltarData('hello'), null);
+            return results;
+        }
+        // @logic-end
+
+        // =====================================================================
+        // [3] 앱 상태: "상태 변경 → 화면 반영 → 자동 저장" 한 방향 흐름
+        // =====================================================================
+        const STORAGE_KEY = 'cyber_altar_state_v2';
         const state = {
             theme: 'minimal',
             items: [],
@@ -822,273 +1127,136 @@
             currentRuneMode: 'yesno',
             lastRuneResults: []
         };
+        const themes = THEME_NAMES.map(n => 'theme-' + n);
 
-        const themes = ['theme-minimal', 'theme-dark', 'theme-earthy'];
+        function findItem(id) { return state.items.find(i => i.id === id); }
 
-        // --- 3. 초기화 ---
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            
-            // 언어 자동 감지 및 초기화
-            const initLang = getInitialLanguage();
-            loadLanguageData(initLang);
-
-            loadSavedState();
-            setupEventListeners();
-        });
-
-        function renderCrystalPresets() {
-            const container = document.getElementById('crystal-preset-list');
-            if (!container) return;
-            container.innerHTML = CRYSTAL_PRESETS.map(c => `
-                <button onclick="applyCrystalPreset('${c.id}')" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-3 transition text-left group">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center border shadow-md flex-shrink-0" style="background:${c.bg}; border-color:${c.border}; color:${c.color}">
-                        <i data-lucide="gem" class="w-4 h-4 group-hover:scale-110 transition"></i>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-xs font-semibold text-slate-100 flex items-center gap-1.5">
-                            <span>${c.name[currentLang] || c.name['en']}</span>
-                        </div>
-                        <p class="text-[11px] text-slate-400 truncate">${c.desc[currentLang] || c.desc['en']}</p>
-                    </div>
-                </button>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        function calculateMoonAndSabbat() {
-            const now = new Date();
-            const day = now.getDate();
-            const month = now.getMonth() + 1;
-            const year = now.getFullYear();
-
-            const c = Math.floor(year / 100);
-            const e = 2 - c + Math.floor(c / 4);
-            const jd = Math.floor(365.25 * (year + 4716)) + Math.floor(30.6001 * (month + 1)) + day + e - 1524.5;
-            const daysSinceNew = (jd - 2451549.5) % 29.5305882;
-            
-            const moonPhases = {
-                ko: ["신월 (New Moon)", "초승달 (Waxing Crescent)", "상현달 (First Quarter)", "차오르는 달 (Waxing Gibbous)", "보름달 (Full Moon)", "기울어지는 달 (Waning Gibbous)", "하현달 (Last Quarter)", "그믐달 (Waning Crescent)"],
-                en: ["New Moon", "Waxing Crescent", "First Quarter", "Waxing Gibbous", "Full Moon", "Waning Gibbous", "Last Quarter", "Waning Crescent"]
-            };
-
-            let phaseIdx = 0;
-            if (daysSinceNew > 3.69 && daysSinceNew <= 7.38) phaseIdx = 1;
-            else if (daysSinceNew > 7.38 && daysSinceNew <= 11.07) phaseIdx = 2;
-            else if (daysSinceNew > 11.07 && daysSinceNew <= 14.76) phaseIdx = 3;
-            else if (daysSinceNew > 14.76 && daysSinceNew <= 18.45) phaseIdx = 4;
-            else if (daysSinceNew > 18.45 && daysSinceNew <= 22.14) phaseIdx = 5;
-            else if (daysSinceNew > 22.14 && daysSinceNew <= 25.83) phaseIdx = 6;
-            else if (daysSinceNew > 25.83) phaseIdx = 7;
-
-            document.getElementById('moon-phase-text').innerText = moonPhases[currentLang][phaseIdx];
-
-            const sabbats = {
-                ko: { 12: "율 (Yule)", 2: "임볼크 (Imbolc)", 3: "오스타라 (Ostara)", 5: "벨테인 (Beltane)", 6: "리사 (Litha)", 8: "루나사 (Lughnasadh)", 9: "마본 (Mabon)" },
-                en: { 12: "Yule", 2: "Imbolc", 3: "Ostara", 5: "Beltane", 6: "Litha", 8: "Lughnasadh", 9: "Mabon" }
-            };
-
-            const defaultSabbat = currentLang === 'ko' ? "삼하인 (Samhain)" : "Samhain";
-            const sabbat = sabbats[currentLang][month] || defaultSabbat;
-            const prefix = getNestedTranslation(translations[currentLang], 'sabbatSeasonPrefix') || (currentLang === 'ko' ? "현재 시즌: " : "Current Season: ");
-
-            document.getElementById('sabbat-text').innerText = `${prefix}${sabbat}`;
-        }
-
-        // --- 룬 점 추첨 로직 ---
-        function drawRunes(mode = 'yesno') {
-            state.currentRuneMode = mode;
-            const container = document.getElementById('rune-result-container');
-            const sendBtn = document.getElementById('send-to-journal-btn');
-            const t = translations[currentLang].runeModal;
-
-            document.querySelectorAll('.rune-spread-tab').forEach(tab => {
-                tab.classList.remove('bg-amber-500/20', 'border-amber-500/40', 'text-amber-200');
-                tab.classList.add('bg-white/5', 'border-white/10', 'text-slate-300');
-            });
-            const activeTab = document.getElementById(`tab-${mode}`);
-            if (activeTab) {
-                activeTab.classList.remove('bg-white/5', 'border-white/10', 'text-slate-300');
-                activeTab.classList.add('bg-amber-500/20', 'border-amber-500/40', 'text-amber-200');
+        // --- 저장 ---
+        let persistTimer = null;
+        function persistNow() {
+            clearTimeout(persistTimer);
+            persistTimer = null;
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, theme: state.theme, items: state.items }));
+            } catch (e) {
+                console.warn('[altar] 저장 실패', e);
             }
+        }
+        // 300ms 안에 여러 번 바뀌면 마지막 한 번만 저장 (디바운스)
+        function schedulePersist() {
+            clearTimeout(persistTimer);
+            persistTimer = setTimeout(persistNow, 300);
+        }
+        window.addEventListener('beforeunload', () => { if (persistTimer) persistNow(); });
 
-            const count = mode === 'yesno' ? 1 : (mode === 'three' ? 3 : 5);
-            const shuffled = [...RUNE_DATABASE].sort(() => Math.random() - 0.5);
-            const selected = shuffled.slice(0, count);
-
-            const results = selected.map(rune => {
-                const isReversed = rune.reversible ? (Math.random() < 0.5) : false;
-                return {
-                    ...rune,
-                    isReversed,
-                    positionText: isReversed ? t.reversed : t.upright
-                };
-            });
-
-            state.lastRuneResults = results;
-
-            if (mode === 'yesno') {
-                const item = results[0];
-                const answer = !item.isReversed ? t.answerYes : t.answerNo;
-                const answerColor = !item.isReversed ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10' : 'text-amber-400 border-amber-500/40 bg-amber-500/10';
-
-                container.innerHTML = `
-                    <div class="flex flex-col items-center py-4 animate-fade-in">
-                        <div class="w-24 h-32 rounded-2xl bg-gradient-to-b from-stone-800 to-stone-900 border-2 border-amber-500/40 flex items-center justify-center shadow-xl mb-4 relative overflow-hidden group">
-                            <div class="absolute inset-0 bg-amber-500/5 group-hover:bg-amber-500/10 transition"></div>
-                            <span class="text-5xl font-serif text-amber-200 ${item.isReversed ? 'rotate-180' : ''} transition-transform duration-500">
-                                ${item.symbol}
-                            </span>
-                        </div>
-                        <div class="px-3 py-1 rounded-full border text-xs font-semibold mb-2 ${answerColor}">
-                            ${answer}
-                        </div>
-                        <h4 class="text-base font-semibold text-slate-100">${item.name} ${currentLang === 'ko' ? `(${item.krName})` : ''}</h4>
-                        <p class="text-xs text-slate-400 mt-0.5">${item.positionText}</p>
-                    </div>
-                `;
-            } else {
-                const labels = mode === 'three' ? t.labels3 : t.labels5;
-                container.innerHTML = `
-                    <div class="grid grid-cols-1 sm:grid-cols-${mode === 'three' ? '3' : '5'} gap-3 py-2 animate-fade-in">
-                        ${results.map((item, idx) => `
-                            <div class="rune-card bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col items-center text-center relative">
-                                <span class="text-[10px] font-semibold text-amber-300/80 mb-2">${labels[idx]}</span>
-                                <div class="w-16 h-20 rounded-xl bg-stone-900 border border-amber-500/30 flex items-center justify-center shadow-md mb-2 relative">
-                                    <span class="text-3xl font-serif text-amber-200 ${item.isReversed ? 'rotate-180' : ''} transition-transform duration-500">
-                                        ${item.symbol}
-                                    </span>
-                                </div>
-                                <div class="text-xs font-semibold text-slate-200">${currentLang === 'ko' ? item.krName : item.name}</div>
-                                <div class="text-[10px] text-slate-400 font-mono">${item.name}</div>
-                                <span class="text-[9px] mt-1 px-1.5 py-0.5 rounded ${item.isReversed ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}">
-                                    ${item.positionText}
-                                </span>
-                            </div>
-                        `).join('')}
-                    </div>
-                `;
-            }
-
-            sendBtn.classList.remove('hidden');
-            lucide.createIcons();
+        // --- 상태 변경 함수 (모든 수정은 여기를 거침) ---
+        function updateItem(id, patch) {
+            const item = findItem(id);
+            if (!item) return;
+            Object.assign(item, patch);
+            renderItem(item);
+            if (id === state.selectedItemId) refreshInspector();
+            schedulePersist();
         }
 
-        function redrawCurrentSpread() {
-            drawRunes(state.currentRuneMode);
+        function addAltarItem(type) {
+            const item = sanitizeItem({ type, x: 50 + (Math.random() * 10 - 5), y: 50 + (Math.random() * 10 - 5) });
+            if (!item) return;
+            state.items.push(item);
+            renderItem(item);
+            syncEmptyNotice();
+            selectItem(item.id);
+            schedulePersist();
         }
 
-        function sendRuneToJournal() {
-            if (!state.lastRuneResults.length) return;
-
-            const journal = document.getElementById('spell-journal');
-            const now = new Date().toLocaleDateString(currentLang === 'ko' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-            
-            let text = `\n\n[${currentLang === 'ko' ? '룬 점 리딩' : 'Rune Reading'} - ${now}]\n`;
-            state.lastRuneResults.forEach((r, idx) => {
-                const nameStr = currentLang === 'ko' ? `${r.krName} (${r.name})` : r.name;
-                text += `${idx + 1}. ${r.symbol} ${nameStr} - ${r.positionText}\n`;
-            });
-
-            journal.value += text;
-            journal.dispatchEvent(new Event('input'));
-            
-            alert(translations[currentLang].messages.runeSaved);
-            document.getElementById('rune-modal').classList.add('hidden');
+        function removeItem(id) {
+            state.items = state.items.filter(i => i.id !== id);
+            document.getElementById(id)?.remove();
+            if (state.selectedItemId === id) state.selectedItemId = null;
+            refreshInspector();
+            syncEmptyNotice();
+            schedulePersist();
         }
 
-        // --- 4. 제단 아이템 추가 & 랜더링 ---
-        function addAltarItem(type, config = {}) {
-            document.getElementById('empty-notice').classList.add('opacity-0');
-            
-            const canvas = document.getElementById('altar-canvas');
-            const rect = canvas.getBoundingClientRect();
-
-            const id = config.id || ('item-' + Date.now() + '-' + Math.floor(Math.random() * 1000));
-            
-            const defaultX = config.x !== undefined ? config.x : (rect.width / 2 - 30 + (Math.random() * 40 - 20));
-            const defaultY = config.y !== undefined ? config.y : (rect.height / 2 - 30 + (Math.random() * 40 - 20));
-
-            const item = {
-                id,
-                type,
-                x: defaultX,
-                y: defaultY,
-                rotation: config.rotation || 0,
-                active: config.active !== undefined ? config.active : true,
-                color: config.color || '#f59e06',
-                crystalType: config.crystalType || 'amethyst',
-                customName: config.customName || (currentLang === 'ko' ? '자수정 (Amethyst)' : 'Amethyst'),
-                crystalColor: config.crystalColor || '#C084FC',
-                crystalAura: config.crystalAura || 'rgba(192, 132, 252, 0.7)'
-            };
-
-            if (!state.items.some(i => i.id === item.id)) {
-                state.items.push(item);
-            }
-
-            renderItemElement(item);
-            selectItem(id);
+        function setTheme(name, { persist = true } = {}) {
+            if (!THEME_NAMES.includes(name)) return;
+            state.theme = name;
+            document.body.classList.remove(...themes);
+            document.body.classList.add('theme-' + name);
+            if (persist) schedulePersist();
         }
 
-        function renderItemElement(item) {
-            const canvas = document.getElementById('altar-canvas');
+        // --- 렌더링 ---
+        function syncEmptyNotice() {
+            document.getElementById('empty-notice').classList.toggle('opacity-0', state.items.length > 0);
+        }
+
+        function renderAll() {
+            document.getElementById('altar-canvas').replaceChildren();
+            state.items.forEach(renderItem);
+            syncEmptyNotice();
+            refreshInspector();
+        }
+
+        function getCrystalDisplayName(item) {
+            return item.customName || getPreset(item.crystalType).name[currentLang] || getPreset(item.crystalType).name.en;
+        }
+
+        function renderItem(item) {
             let el = document.getElementById(item.id);
-
             if (!el) {
                 el = document.createElement('div');
                 el.id = item.id;
-                canvas.appendChild(el);
+                el.className = 'altar-item flex flex-col items-center justify-center p-2';
+                setupDrag(el, item.id);
+                document.getElementById('altar-canvas').appendChild(el);
             }
 
-            el.className = 'altar-item flex flex-col items-center justify-center p-2';
-            el.style.left = `${item.x}px`;
-            el.style.top = `${item.y}px`;
-            el.style.transform = `rotate(${item.rotation || 0}deg)`;
+            // 위치/회전은 매번 가볍게 갱신
+            el.style.left = `${item.x}%`;
+            el.style.top = `${item.y}%`;
+            el.style.transform = `translate(-50%, -50%) rotate(${item.rotation}deg)`;
+            el.classList.toggle('selected', item.id === state.selectedItemId);
 
-            el.innerHTML = getItemHTML(item);
-
-            setupDragAndDrop(el, item);
-            el.onclick = (e) => {
-                e.stopPropagation();
-                selectItem(item.id);
-            };
-
-            lucide.createIcons();
-            updateItemStateVisuals(item);
+            // 모양이 바뀌는 값이 달라졌을 때만 내부 HTML 재생성 (애니메이션 끊김 방지)
+            const signature = [item.type, item.color, item.active, item.crystalType, item.customName, currentLang].join('|');
+            if (el.dataset.sig !== signature) {
+                el.dataset.sig = signature;
+                el.innerHTML = getItemHTML(item);
+                const label = el.querySelector('[data-crystal-label]');
+                if (label) label.textContent = getCrystalDisplayName(item);   // 사용자 입력은 textContent로만
+                refreshIcons();
+            }
         }
 
         function getItemHTML(item) {
-            const tTools = translations[currentLang].tools;
-            switch(item.type) {
+            const tTools = tr().tools;
+            const label = key => `<span class="text-[10px] text-slate-400 mt-1">${escapeHTML(tTools[key])}</span>`;
+            switch (item.type) {
                 case 'candle':
-                    const candleColor = item.color || '#f59e06';
                     return `
                         <div class="relative flex flex-col items-center group">
                             <div class="flame-wrap h-6 flex items-end mb-0.5">
-                                <div class="flame" id="flame-${item.id}"></div>
+                                <div class="flame" style="display:${item.active ? 'block' : 'none'}; --candle-glow-color:${item.color}"></div>
                             </div>
-                            <div class="candle-body w-8 h-16 rounded-t-sm rounded-b-md shadow-lg border border-white/10 transition-colors relative overflow-hidden" 
-                                 id="candle-body-${item.id}"
-                                 style="background-color: ${candleColor}; --candle-glow-color: ${candleColor}">
+                            <div class="candle-body w-8 h-16 rounded-t-sm rounded-b-md shadow-lg border border-white/10 relative overflow-hidden"
+                                 style="background-color:${item.color}">
                                 <div class="absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-black/30"></div>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1 opacity-80">${tTools.candle}</span>
-                        </div>
-                    `;
+                            ${label('candle')}
+                        </div>`;
                 case 'incense':
                     return `
                         <div class="relative flex flex-col items-center">
-                            <div class="smoke-container relative w-full h-10" id="smoke-${item.id}">
+                            <div class="smoke-container relative w-full h-10" style="display:${item.active ? 'block' : 'none'}">
                                 <div class="smoke-particle" style="left: 45%; animation-delay: 0s;"></div>
                                 <div class="smoke-particle" style="left: 50%; animation-delay: 1s;"></div>
                             </div>
                             <div class="w-10 h-4 bg-stone-700 rounded-b-xl border border-stone-500 shadow-md flex justify-center">
                                 <div class="w-1 h-6 bg-amber-900 -mt-4 rounded-t-full"></div>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.incense}</span>
-                        </div>
-                    `;
+                            ${label('incense')}
+                        </div>`;
                 case 'chalice':
                     return `
                         <div class="flex flex-col items-center">
@@ -1096,41 +1264,38 @@
                                 <div class="absolute inset-0 bg-cyan-500/20 animate-pulse"></div>
                                 <i data-lucide="wine" class="w-4 h-4 text-cyan-300 relative z-10"></i>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.chalice}</span>
-                        </div>
-                    `;
+                            ${label('chalice')}
+                        </div>`;
                 case 'pentacle':
                     return `
                         <div class="flex flex-col items-center">
                             <div class="w-16 h-16 rounded-full border border-purple-400/40 bg-purple-950/20 flex items-center justify-center shadow-lg">
                                 <i data-lucide="star" class="w-8 h-8 text-purple-300 stroke-[1.5]"></i>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.pentacle}</span>
-                        </div>
-                    `;
-                case 'crystal':
+                            ${label('pentacle')}
+                        </div>`;
+                case 'crystal': {
+                    const p = getPreset(item.crystalType);
                     return `
-                        <div class="flex flex-col items-center group cursor-pointer" onclick="openCrystalModal('${item.id}')">
-                            <div class="crystal-aura glowing p-2.5 rounded-2xl border transition-all duration-300 shadow-lg"
-                                 id="crystal-box-${item.id}"
-                                 style="background:${item.crystalAura.replace('0.7', '0.12').replace('0.8', '0.15').replace('0.9', '0.2')}; border-color:${item.crystalColor}66; --crystal-aura-color:${item.crystalAura}">
-                                <i data-lucide="gem" class="w-7 h-7" id="crystal-icon-${item.id}" style="color:${item.crystalColor}"></i>
+                        <div class="flex flex-col items-center group cursor-pointer" data-crystal-open>
+                            <div class="crystal-aura ${item.active ? 'glowing' : ''} p-2.5 rounded-2xl border transition-all duration-300 shadow-lg"
+                                 style="background:${withAlpha(p.aura, 0.15)}; border-color:${p.color}66; --crystal-aura-color:${p.aura}">
+                                <i data-lucide="gem" class="w-7 h-7" style="color:${p.color}"></i>
                             </div>
-                            <span class="text-[10px] text-slate-300 font-medium mt-1 hover:text-pink-300 transition flex items-center gap-0.5" id="crystal-label-${item.id}">
-                                <span>${item.customName}</span>
-                                <i data-lucide="edit-2" class="w-2.5 h-2.5 opacity-60"></i>
+                            <span class="text-[10px] text-slate-300 font-medium mt-1 hover:text-pink-300 transition flex items-center gap-0.5">
+                                <span data-crystal-label></span>
+                                <i data-lucide="pen" class="w-2.5 h-2.5 opacity-60"></i>
                             </span>
-                        </div>
-                    `;
+                        </div>`;
+                }
                 case 'wand':
                     return `
                         <div class="flex flex-col items-center">
                             <div class="w-2.5 h-24 bg-gradient-to-t from-amber-950 via-amber-800 to-emerald-400 rounded-full shadow-lg border border-amber-900/40 relative">
                                 <div class="w-2.5 h-2.5 bg-emerald-300 rounded-full blur-[2px] absolute top-0 left-0"></div>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.wand}</span>
-                        </div>
-                    `;
+                            ${label('wand')}
+                        </div>`;
                 case 'athame':
                     return `
                         <div class="flex flex-col items-center">
@@ -1145,473 +1310,511 @@
                                 </div>
                                 <div class="w-4 h-2 bg-amber-600 rounded-full border border-amber-800 -mt-0.5"></div>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.athame}</span>
-                        </div>
-                    `;
+                            ${label('athame')}
+                        </div>`;
                 case 'bell':
                     return `
                         <div class="flex flex-col items-center">
                             <i data-lucide="bell" class="w-7 h-7 text-amber-300 filter drop-shadow"></i>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.bell}</span>
-                        </div>
-                    `;
+                            ${label('bell')}
+                        </div>`;
                 case 'bowl':
                     return `
                         <div class="flex flex-col items-center">
                             <div class="w-10 h-6 bg-stone-300/20 border border-stone-200/40 rounded-b-full flex items-center justify-center">
                                 <div class="w-7 h-2 bg-white/80 rounded-full blur-[1px]"></div>
                             </div>
-                            <span class="text-[10px] text-slate-400 mt-1">${tTools.bowl}</span>
-                        </div>
-                    `;
+                            ${label('bowl')}
+                        </div>`;
+                default:
+                    return '';
             }
         }
 
-        // --- 5. 내보내기 & 불러오기 기능 ---
+        // --- 드래그 (Pointer Events: 마우스/터치/펜 공통) ---
+        function setupDrag(el, id) {
+            let start = null;
+
+            el.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0) return;
+                const item = findItem(id);
+                if (!item) return;
+                const rect = document.getElementById('altar-canvas').getBoundingClientRect();
+                start = { px: e.clientX, py: e.clientY, x: item.x, y: item.y, w: rect.width || 1, h: rect.height || 1, moved: false };
+                el.setPointerCapture(e.pointerId);
+                selectItem(id);
+            });
+
+            el.addEventListener('pointermove', (e) => {
+                if (!start) return;
+                const dx = e.clientX - start.px;
+                const dy = e.clientY - start.py;
+                if (!start.moved && Math.hypot(dx, dy) < 3) return;   // 3px 미만은 클릭으로 간주
+                start.moved = true;
+                const item = findItem(id);
+                // 드래그 중에는 성능을 위해 위치만 직접 갱신, 저장은 끝날 때 한 번
+                item.x = clamp(start.x + dx / start.w * 100, 0, 100);
+                item.y = clamp(start.y + dy / start.h * 100, 0, 100);
+                el.style.left = `${item.x}%`;
+                el.style.top = `${item.y}%`;
+            });
+
+            const end = () => {
+                if (!start) return;
+                if (start.moved) {
+                    el.dataset.justDragged = '1';
+                    schedulePersist();
+                }
+                start = null;
+            };
+            el.addEventListener('pointerup', end);
+            el.addEventListener('pointercancel', end);
+
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (el.dataset.justDragged) { delete el.dataset.justDragged; return; }
+                const item = findItem(id);
+                if (item && item.type === 'crystal' && e.target.closest('[data-crystal-open]')) openCrystalModal(id);
+            });
+        }
+
+        // --- 선택 & 인스펙터 ---
+        function selectItem(id) {
+            state.selectedItemId = id;
+            document.querySelectorAll('.altar-item').forEach(el => el.classList.toggle('selected', el.id === id));
+            refreshInspector();
+        }
+
+        function refreshInspector() {
+            const inspector = document.getElementById('item-inspector');
+            const item = findItem(state.selectedItemId);
+            if (!item) {
+                inspector.classList.add('hidden');
+                inspector.classList.remove('flex');
+                return;
+            }
+            const t = tr().inspector;
+            const candlePicker = document.getElementById('candle-color-picker-wrap');
+            const crystalBtn = document.getElementById('crystal-select-btn');
+            const titleText = document.querySelector('#inspector-title span');
+
+            inspector.classList.remove('hidden');
+            inspector.classList.add('flex');
+            document.getElementById('rotation-slider').value = item.rotation;
+            document.getElementById('rotation-value').textContent = `${item.rotation}°`;
+
+            candlePicker.classList.toggle('hidden', item.type !== 'candle');
+            candlePicker.classList.toggle('flex', item.type === 'candle');
+            crystalBtn.classList.toggle('hidden', item.type !== 'crystal');
+            crystalBtn.classList.toggle('flex', item.type === 'crystal');
+            if (item.type === 'candle') document.getElementById('candle-color-input').value = item.color;
+
+            // 불꽃/연기/오라가 있는 아이템만 토글 버튼 표시
+            document.getElementById('inspector-toggle-btn').classList.toggle('hidden', !['candle', 'incense', 'crystal'].includes(item.type));
+
+            const titles = { candle: t.candleTitle, athame: t.athameTitle, wand: t.wandTitle };
+            titleText.textContent = item.type === 'crystal'
+                ? `${currentLang === 'ko' ? '원석' : 'Crystal'}: ${getCrystalDisplayName(item)}`
+                : (titles[item.type] || t.title);
+        }
+
+        // --- 토스트 (alert 대체) ---
+        function toast(msg) {
+            let box = document.getElementById('toast-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'toast-box';
+                box.className = 'fixed bottom-6 right-6 z-[60] flex flex-col gap-2 pointer-events-none';
+                document.body.appendChild(box);
+            }
+            const el = document.createElement('div');
+            el.className = 'glass-panel rounded-xl px-4 py-2.5 text-xs text-slate-100 shadow-xl transition-opacity duration-500';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 500); }, 2500);
+        }
+
+        // =====================================================================
+        // 다국어
+        // =====================================================================
+        function applyLanguage(lang) {
+            currentLang = translations[lang] ? lang : 'ko';
+            try { localStorage.setItem('altar_lang', currentLang); } catch (e) { /* 무시 */ }
+            document.documentElement.lang = currentLang;
+            const t = tr();
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const text = getNestedTranslation(t, el.getAttribute('data-i18n'));
+                if (typeof text === 'string') el.textContent = text;
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const text = getNestedTranslation(t, el.getAttribute('data-i18n-placeholder'));
+                if (typeof text === 'string') el.placeholder = text;
+            });
+            document.getElementById('lang-toggle-text').textContent = currentLang === 'ko' ? 'EN' : 'KO';
+
+            updateMoonAndSabbat();
+            renderCrystalPresets();
+            renderAll();   // 제단 위 아이템 라벨도 새 언어로 다시 그림
+        }
+
+        async function loadLanguageData(lang) {
+            applyLanguage(lang);   // 내장 데이터로 즉시 표시
+            if (loadedLangFiles.has(lang)) return;
+            loadedLangFiles.add(lang);
+            try {
+                const res = await fetch(`./${lang}.json`);
+                if (res.ok) {
+                    translations[lang] = deepMerge(embeddedTranslations[lang], await res.json());
+                    if (currentLang === lang) applyLanguage(lang);
+                }
+            } catch (e) { /* 외부 파일 없음 → 내장 데이터 사용 */ }
+        }
+
+        function toggleLanguage() {
+            loadLanguageData(currentLang === 'ko' ? 'en' : 'ko');
+        }
+
+        function getInitialLanguage() {
+            let saved = null;
+            try { saved = localStorage.getItem('altar_lang'); } catch (e) { /* 무시 */ }
+            if (saved === 'ko' || saved === 'en') return saved;
+            return (navigator.language || 'ko').toLowerCase().startsWith('ko') ? 'ko' : 'en';
+        }
+
+        function renderCrystalPresets() {
+            const container = document.getElementById('crystal-preset-list');
+            container.innerHTML = CRYSTAL_PRESETS.map(c => `
+                <button data-preset-id="${c.id}" class="w-full p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-3 transition text-left group">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center border shadow-md flex-shrink-0" style="background:${c.bg}; border-color:${c.border}; color:${c.color}">
+                        <i data-lucide="gem" class="w-4 h-4 group-hover:scale-110 transition"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-semibold text-slate-100">${escapeHTML(c.name[currentLang] || c.name.en)}</div>
+                        <p class="text-[11px] text-slate-400 truncate">${escapeHTML(c.desc[currentLang] || c.desc.en)}</p>
+                    </div>
+                </button>
+            `).join('');
+            refreshIcons();
+        }
+
+        function updateMoonAndSabbat(now = new Date()) {
+            const t = tr();
+            const names = SABBAT_NAMES[currentLang] || SABBAT_NAMES.en;
+            const s = getSabbatInfo(now);
+            document.getElementById('moon-phase-text').textContent = MOON_PHASE_NAMES[currentLang][getMoonPhaseIndex(now)];
+            document.getElementById('sabbat-text').textContent = s.isToday
+                ? `${t.sabbatTodayPrefix}${names[s.current]} ✦`
+                : `${t.sabbatSeasonPrefix}${names[s.current]} · ${t.sabbatNextPrefix}${names[s.next]} D-${s.daysUntilNext}`;
+        }
+
+        // =====================================================================
+        // 룬 점
+        // =====================================================================
+        function drawRunes(mode = 'yesno') {
+            state.currentRuneMode = mode;
+            const container = document.getElementById('rune-result-container');
+            const t = tr().runeModal;
+
+            document.querySelectorAll('.rune-spread-tab').forEach(tab => {
+                const active = tab.id === `tab-${mode}`;
+                tab.classList.toggle('bg-amber-500/20', active);
+                tab.classList.toggle('border-amber-500/40', active);
+                tab.classList.toggle('bg-white/5', !active);
+                tab.classList.toggle('border-white/10', !active);
+            });
+
+            const count = mode === 'yesno' ? 1 : (mode === 'three' ? 3 : 5);
+            const results = shuffle(RUNE_DATABASE).slice(0, count).map(rune => {
+                const isReversed = rune.reversible ? Math.random() < 0.5 : false;
+                return { ...rune, isReversed, answer: getRuneAnswer(rune, isReversed), positionText: isReversed ? t.reversed : t.upright, meaning: getRuneMeaning(rune, isReversed, currentLang) };
+            });
+            state.lastRuneResults = results;
+
+            if (mode === 'yesno') {
+                const item = results[0];
+                const answerText = { yes: t.answerYes, no: t.answerNo, maybe: t.answerMaybe }[item.answer];
+                const answerColor = {
+                    yes: 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10',
+                    no: 'text-amber-400 border-amber-500/40 bg-amber-500/10',
+                    maybe: 'text-sky-300 border-sky-500/40 bg-sky-500/10'
+                }[item.answer];
+                container.innerHTML = `
+                    <div class="flex flex-col items-center py-4">
+                        <div class="w-24 h-32 rounded-2xl bg-gradient-to-b from-stone-800 to-stone-900 border-2 border-amber-500/40 flex items-center justify-center shadow-xl mb-4">
+                            <span class="text-5xl font-serif text-amber-200 ${item.isReversed ? 'rotate-180' : ''} inline-block">${item.symbol}</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-full border text-xs font-semibold mb-2 ${answerColor}">${escapeHTML(answerText)}</div>
+                        <h4 class="text-base font-semibold text-slate-100">${item.name} ${currentLang === 'ko' ? `(${item.krName})` : ''}</h4>
+                        <p class="text-xs text-slate-400 mt-0.5">${escapeHTML(item.positionText)} · ${escapeHTML(item.meaning.keyword)}</p>
+                        <p class="text-xs text-slate-300 mt-3 max-w-sm text-center leading-relaxed">${escapeHTML(item.meaning.text)}</p>
+                    </div>`;
+            } else {
+                const labels = mode === 'three' ? t.labels3 : t.labels5;
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 ${mode === 'three' ? 'sm:grid-cols-3' : 'sm:grid-cols-5'} gap-3 py-2">
+                        ${results.map((item, idx) => `
+                            <div class="rune-card bg-white/5 border border-white/10 rounded-2xl p-3 flex flex-col items-center text-center">
+                                <span class="text-[10px] font-semibold text-amber-300/80 mb-2">${escapeHTML(labels[idx])}</span>
+                                <div class="w-16 h-20 rounded-xl bg-stone-900 border border-amber-500/30 flex items-center justify-center shadow-md mb-2">
+                                    <span class="text-3xl font-serif text-amber-200 ${item.isReversed ? 'rotate-180' : ''} inline-block">${item.symbol}</span>
+                                </div>
+                                <div class="text-xs font-semibold text-slate-200">${currentLang === 'ko' ? item.krName : item.name}</div>
+                                <div class="text-[10px] text-slate-400 font-mono">${item.name}</div>
+                                <span class="text-[9px] mt-1 px-1.5 py-0.5 rounded ${item.isReversed ? 'bg-red-500/20 text-red-300' : 'bg-emerald-500/20 text-emerald-300'}">${escapeHTML(item.positionText)}</span>
+                                <div class="text-[10px] font-semibold text-amber-200/90 mt-2">${escapeHTML(item.meaning.keyword)}</div>
+                                <p class="text-[10px] text-slate-400 mt-1 leading-snug">${escapeHTML(item.meaning.text)}</p>
+                            </div>`).join('')}
+                    </div>`;
+            }
+            document.getElementById('send-to-journal-btn').classList.remove('hidden');
+        }
+
+        function redrawCurrentSpread() { drawRunes(state.currentRuneMode); }
+
+        function sendRuneToJournal() {
+            if (!state.lastRuneResults.length) return;
+            const t = tr();
+            const journal = document.getElementById('spell-journal');
+            const now = new Date().toLocaleString(currentLang === 'ko' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+            let text = `\n\n[${t.runeReading} - ${now}]\n`;
+            state.lastRuneResults.forEach((r, idx) => {
+                const nameStr = currentLang === 'ko' ? `${r.krName} (${r.name})` : r.name;
+                text += `${idx + 1}. ${r.symbol} ${nameStr} - ${r.positionText} · ${r.meaning.keyword}\n   ${r.meaning.text}\n`;
+            });
+            if (state.currentRuneMode === 'yesno') {
+                const r = state.lastRuneResults[0];
+                text += `→ ${{ yes: t.runeModal.answerYes, no: t.runeModal.answerNo, maybe: t.runeModal.answerMaybe }[r.answer]}\n`;
+            }
+            journal.value += text;
+            journal.dispatchEvent(new Event('input'));
+            toast(t.messages.runeSaved);
+            document.getElementById('rune-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 원석 모달
+        // =====================================================================
+        let activeCrystalTargetId = null;
+
+        function openCrystalModal(id) {
+            activeCrystalTargetId = id || state.selectedItemId;
+            const item = findItem(activeCrystalTargetId);
+            if (!item) return;
+            document.getElementById('custom-crystal-input').value = getCrystalDisplayName(item);
+            document.getElementById('crystal-modal').classList.remove('hidden');
+        }
+
+        function closeCrystalModal() { document.getElementById('crystal-modal').classList.add('hidden'); }
+
+        function applyCrystalPreset(presetId) {
+            if (!CRYSTAL_PRESETS.some(p => p.id === presetId)) return;
+            updateItem(activeCrystalTargetId, { crystalType: presetId, customName: null });
+            closeCrystalModal();
+        }
+
+        function applyCustomCrystalName() {
+            const name = document.getElementById('custom-crystal-input').value.trim().slice(0, MAX_NAME_LEN);
+            if (!name) return;
+            const item = findItem(activeCrystalTargetId);
+            if (!item) return;
+            const p = getPreset(item.crystalType);
+            updateItem(item.id, { customName: (name === p.name.ko || name === p.name.en) ? null : name });
+            closeCrystalModal();
+        }
+
+        // =====================================================================
+        // 내보내기 / 불러오기 / 저장 / 초기화
+        // =====================================================================
         function exportAltarData() {
             const exportData = {
-                version: "1.2",
+                version: '2.0',
                 exportDate: new Date().toISOString(),
                 theme: state.theme,
                 journal: document.getElementById('spell-journal').value,
                 items: state.items
             };
-
-            const jsonString = JSON.stringify(exportData, null, 2);
-            const blob = new Blob([jsonString], { type: 'application/json' });
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
-
-            const dateStr = new Date().toISOString().slice(0, 10);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `my_cyber_altar_${dateStr}.altar`;
-
+            a.download = `my_cyber_altar_${new Date().toISOString().slice(0, 10)}.altar`;
             document.body.appendChild(a);
             a.click();
-            document.body.removeChild(a);
+            a.remove();
             URL.revokeObjectURL(url);
+        }
+
+        function getCanvasSize() {
+            const r = document.getElementById('altar-canvas').getBoundingClientRect();
+            return { canvasWidth: r.width || 800, canvasHeight: r.height || 600 };
         }
 
         function importAltarData(event) {
             const file = event.target.files[0];
+            event.target.value = '';
             if (!file) return;
+            const m = tr().messages;
+            if (file.size > 2 * 1024 * 1024) { toast(m.fileTooLarge); return; }
 
             const reader = new FileReader();
+            reader.onload = (e) => {
+                let data;
+                try { data = JSON.parse(e.target.result); }
+                catch (err) { console.error('[altar] parse error', err); toast(m.parseError); return; }
 
-            reader.onload = function(e) {
-                try {
-                    const content = e.target.result;
-                    const data = JSON.parse(content);
+                const result = sanitizeAltarData(data, getCanvasSize());
+                if (!result) { toast(m.importError); return; }
 
-                    let newItems = [];
-                    let newJournal = '';
-                    let newTheme = state.theme;
-
-                    if (Array.isArray(data)) {
-                        newItems = data;
-                    } else if (data && typeof data === 'object') {
-                        if (Array.isArray(data.items)) newItems = data.items;
-                        if (data.journal !== undefined) newJournal = data.journal;
-                        if (data.theme) newTheme = data.theme;
-                    } else {
-                        alert(translations[currentLang].messages.importError);
-                        return;
-                    }
-
-                    document.getElementById('altar-canvas').innerHTML = '';
-                    state.items = [];
-                    state.selectedItemId = null;
-
-                    if (newTheme) {
-                        state.theme = newTheme;
-                        document.body.classList.remove(...themes);
-                        document.body.classList.add(`theme-${newTheme}`);
-                    }
-
-                    document.getElementById('spell-journal').value = newJournal;
-                    localStorage.setItem('cyber_altar_journal', newJournal);
-
-                    if (newItems.length > 0) {
-                        document.getElementById('empty-notice').classList.add('opacity-0');
-                        newItems.forEach(item => addAltarItem(item.type, item));
-                    } else {
-                        document.getElementById('empty-notice').classList.remove('opacity-0');
-                    }
-
-                    saveAltarLayout();
-                    alert(translations[currentLang].messages.importSuccess);
-
-                } catch (err) {
-                    console.error("File parse error:", err);
-                    alert(translations[currentLang].messages.parseError + "\nDetails: " + err.message);
-                }
-            };
-
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // --- 6. 드래그 앤 드롭 ---
-        function setupDragAndDrop(el, item) {
-            let isDragging = false;
-            let startX, startY, initialX, initialY;
-
-            const onStart = (e) => {
-                isDragging = true;
-                el.classList.add('selected');
-                
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-                startX = clientX;
-                startY = clientY;
-                initialX = item.x;
-                initialY = item.y;
-
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('touchmove', onMove, { passive: false });
-                document.addEventListener('mouseup', onEnd);
-                document.addEventListener('touchend', onEnd);
-            };
-
-            const onMove = (e) => {
-                if (!isDragging) return;
-                if (e.touches) e.preventDefault();
-
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-                const dx = clientX - startX;
-                const dy = clientY - startY;
-
-                item.x = initialX + dx;
-                item.y = initialY + dy;
-
-                el.style.left = `${item.x}px`;
-                el.style.top = `${item.y}px`;
-            };
-
-            const onEnd = () => {
-                isDragging = false;
-                document.removeEventListener('mousemove', onMove);
-                document.removeEventListener('touchmove', onMove);
-                document.removeEventListener('mouseup', onEnd);
-                document.removeEventListener('touchend', onEnd);
-            };
-
-            el.addEventListener('mousedown', onStart);
-            el.addEventListener('touchstart', onStart, { passive: false });
-        }
-
-        // --- 7. 아이템 선택 및 Inspector 조작 ---
-        function selectItem(id) {
-            state.selectedItemId = id;
-            document.querySelectorAll('.altar-item').forEach(el => el.classList.remove('selected'));
-
-            const selectedEl = document.getElementById(id);
-            if (!selectedEl) return;
-            selectedEl.classList.add('selected');
-
-            const item = state.items.find(i => i.id === id);
-            if (!item) return;
-
-            const inspector = document.getElementById('item-inspector');
-            const candlePicker = document.getElementById('candle-color-picker-wrap');
-            const crystalBtn = document.getElementById('crystal-select-btn');
-            const title = document.getElementById('inspector-title');
-            const rotationSlider = document.getElementById('rotation-slider');
-            const rotationValue = document.getElementById('rotation-value');
-            const tInspector = translations[currentLang].inspector;
-
-            inspector.classList.remove('hidden');
-            inspector.classList.add('flex');
-
-            const currentRotation = item.rotation || 0;
-            rotationSlider.value = currentRotation;
-            rotationValue.innerText = `${currentRotation}°`;
-
-            if (item.type === 'candle') {
-                candlePicker.classList.remove('hidden');
-                candlePicker.classList.add('flex');
-                crystalBtn.classList.add('hidden');
-                document.getElementById('candle-color-input').value = item.color || '#f59e06';
-                title.innerText = tInspector.candleTitle;
-            } else if (item.type === 'crystal') {
-                candlePicker.classList.add('hidden');
-                crystalBtn.classList.remove('hidden');
-                crystalBtn.classList.add('flex');
-                title.innerText = `${currentLang === 'ko' ? '원석' : 'Crystal'}: ${item.customName}`;
-            } else if (item.type === 'athame') {
-                candlePicker.classList.add('hidden');
-                crystalBtn.classList.add('hidden');
-                title.innerText = tInspector.athameTitle;
-            } else if (item.type === 'wand') {
-                candlePicker.classList.add('hidden');
-                crystalBtn.classList.add('hidden');
-                title.innerText = tInspector.wandTitle;
-            } else {
-                candlePicker.classList.add('hidden');
-                crystalBtn.classList.add('hidden');
-                title.innerText = tInspector.title;
-            }
-        }
-
-        function updateItemStateVisuals(item) {
-            if (item.type === 'candle') {
-                const flame = document.getElementById(`flame-${item.id}`);
-                if (flame) flame.style.display = item.active ? 'block' : 'none';
-            } else if (item.type === 'incense') {
-                const smoke = document.getElementById(`smoke-${item.id}`);
-                if (smoke) smoke.style.display = item.active ? 'block' : 'none';
-            } else if (item.type === 'crystal') {
-                const box = document.getElementById(`crystal-box-${item.id}`);
-                if (box) {
-                    if (item.active) box.classList.add('glowing');
-                    else box.classList.remove('glowing');
-                }
-            }
-        }
-
-        // --- 원석 커스터마이징 모달 ---
-        let activeCrystalTargetId = null;
-
-        function openCrystalModal(id) {
-            activeCrystalTargetId = id || state.selectedItemId;
-            const item = state.items.find(i => i.id === activeCrystalTargetId);
-            if (item) {
-                document.getElementById('custom-crystal-input').value = item.customName;
-            }
-            document.getElementById('crystal-modal').classList.remove('hidden');
-        }
-
-        function applyCrystalPreset(presetId) {
-            if (!activeCrystalTargetId) return;
-            const item = state.items.find(i => i.id === activeCrystalTargetId);
-            const preset = CRYSTAL_PRESETS.find(p => p.id === presetId);
-
-            if (item && preset) {
-                item.crystalType = preset.id;
-                item.customName = preset.name[currentLang] || preset.name['en'];
-                item.crystalColor = preset.color;
-                item.crystalAura = preset.aura;
-
-                updateCrystalDOM(item);
-                document.getElementById('crystal-modal').classList.add('hidden');
-            }
-        }
-
-        function applyCustomCrystalName() {
-            if (!activeCrystalTargetId) return;
-            const nameInput = document.getElementById('custom-crystal-input').value.trim();
-            if (!nameInput) return;
-
-            const item = state.items.find(i => i.id === activeCrystalTargetId);
-            if (item) {
-                item.customName = nameInput;
-                updateCrystalDOM(item);
-                document.getElementById('crystal-modal').classList.add('hidden');
-            }
-        }
-
-        function updateCrystalDOM(item) {
-            const icon = document.getElementById(`crystal-icon-${item.id}`);
-            const box = document.getElementById(`crystal-box-${item.id}`);
-            const label = document.getElementById(`crystal-label-${item.id}`);
-
-            if (icon) icon.style.color = item.crystalColor;
-            if (box) {
-                box.style.borderColor = `${item.crystalColor}66`;
-                box.style.background = item.crystalAura.replace('0.7', '0.12').replace('0.8', '0.15').replace('0.9', '0.2');
-                box.style.setProperty('--crystal-aura-color', item.crystalAura);
-            }
-            if (label) {
-                label.innerHTML = `<span>${item.customName}</span><i data-lucide="edit-2" class="w-2.5 h-2.5 opacity-60"></i>`;
-                lucide.createIcons();
-            }
-
-            if (state.selectedItemId === item.id) {
-                document.getElementById('inspector-title').innerText = `${currentLang === 'ko' ? '원석' : 'Crystal'}: ${item.customName}`;
-            }
-        }
-
-        document.getElementById('altar-workspace').addEventListener('click', (e) => {
-            if (e.target.id === 'altar-workspace' || e.target.id === 'altar-canvas') {
+                state.items = result.items;
                 state.selectedItemId = null;
-                document.querySelectorAll('.altar-item').forEach(el => el.classList.remove('selected'));
-                document.getElementById('item-inspector').classList.add('hidden');
-            }
-        });
-
-        // --- 8. 이벤트 바인딩 ---
-        function setupEventListeners() {
-            // 룬 모달 이벤트
-            const runeModal = document.getElementById('rune-modal');
-            document.getElementById('rune-btn').addEventListener('click', () => {
-                runeModal.classList.remove('hidden');
-                drawRunes('yesno');
-            });
-            document.getElementById('close-rune-modal-btn').addEventListener('click', () => runeModal.classList.add('hidden'));
-            document.getElementById('send-to-journal-btn').addEventListener('click', sendRuneToJournal);
-
-            // 파일 내보내기/불러오기
-            document.getElementById('export-btn').addEventListener('click', exportAltarData);
-            document.getElementById('import-btn').addEventListener('click', () => document.getElementById('file-input').click());
-            document.getElementById('file-input').addEventListener('change', importAltarData);
-
-            // 회전 슬라이더 제어
-            const rotationSlider = document.getElementById('rotation-slider');
-            const rotationValue = document.getElementById('rotation-value');
-
-            const applyRotation = (deg) => {
-                if (!state.selectedItemId) return;
-                const item = state.items.find(i => i.id === state.selectedItemId);
-                if (item) {
-                    item.rotation = deg;
-                    const el = document.getElementById(item.id);
-                    if (el) {
-                        el.style.transform = `rotate(${deg}deg)`;
-                    }
-                    rotationSlider.value = deg;
-                    rotationValue.innerText = `${deg}°`;
+                if (result.theme) setTheme(result.theme, { persist: false });
+                if (result.journal !== null) {
+                    document.getElementById('spell-journal').value = result.journal;
+                    try { localStorage.setItem('cyber_altar_journal', result.journal); } catch (err) { /* 무시 */ }
                 }
+                renderAll();
+                persistNow();
+                toast(result.skipped > 0 ? `${m.importSuccess} ${m.importSkipped.replace('{n}', result.skipped)}` : m.importSuccess);
             };
+            reader.readAsText(file);
+        }
 
-            rotationSlider.addEventListener('input', (e) => {
-                applyRotation(parseInt(e.target.value, 10));
-            });
+        // 자동 저장이 기본, 버튼 눌러도 즉시 저장
+        function saveAltarLayout() {
+            persistNow();
+            toast(tr().messages.saved);
+        }
 
-            document.getElementById('rotate-45-btn').addEventListener('click', () => {
-                if (!state.selectedItemId) return;
-                const item = state.items.find(i => i.id === state.selectedItemId);
-                if (item) {
-                    const newDeg = ((item.rotation || 0) + 45) % 360;
-                    applyRotation(newDeg);
-                }
-            });
-
-            // Inspector: 양초 색상 변경
-            document.getElementById('candle-color-input').addEventListener('input', (e) => {
-                if (!state.selectedItemId) return;
-                const item = state.items.find(i => i.id === state.selectedItemId);
-                if (item && item.type === 'candle') {
-                    item.color = e.target.value;
-                    const candleBody = document.getElementById(`candle-body-${item.id}`);
-                    if (candleBody) {
-                        candleBody.style.backgroundColor = item.color;
-                        candleBody.style.setProperty('--candle-glow-color', item.color);
+        function loadSavedState() {
+            let parsed = null;
+            let migrated = false;
+            try {
+                const v2 = localStorage.getItem(STORAGE_KEY);
+                if (v2) {
+                    parsed = sanitizeAltarData(JSON.parse(v2));
+                } else {
+                    // v1(옛 키) → v2 자동 이전
+                    const oldLayout = localStorage.getItem('cyber_altar_layout');
+                    const oldTheme = localStorage.getItem('cyber_altar_theme');
+                    if (oldLayout || oldTheme) {
+                        parsed = sanitizeAltarData({ version: '1', theme: oldTheme, items: oldLayout ? JSON.parse(oldLayout) : [] }, getCanvasSize());
+                        migrated = true;
                     }
                 }
-            });
+            } catch (e) {
+                console.warn('[altar] 저장 데이터가 손상되어 빈 제단으로 시작합니다', e);
+            }
 
-            // Inspector: 작동 토글
-            document.getElementById('inspector-toggle-btn').addEventListener('click', () => {
-                if (!state.selectedItemId) return;
-                const item = state.items.find(i => i.id === state.selectedItemId);
-                if (item) {
-                    item.active = !item.active;
-                    updateItemStateVisuals(item);
+            if (parsed) {
+                state.items = parsed.items;
+                if (parsed.theme) setTheme(parsed.theme, { persist: false });
+                if (migrated) {
+                    persistNow();
+                    localStorage.removeItem('cyber_altar_layout');
+                    localStorage.removeItem('cyber_altar_theme');
                 }
-            });
+            }
 
-            // Inspector: 아이템 제거
-            document.getElementById('inspector-delete-btn').addEventListener('click', () => {
-                if (!state.selectedItemId) return;
-                const index = state.items.findIndex(i => i.id === state.selectedItemId);
-                if (index !== -1) {
-                    const el = document.getElementById(state.selectedItemId);
-                    if (el) el.remove();
-                    state.items.splice(index, 1);
+            const savedJournal = localStorage.getItem('cyber_altar_journal');
+            if (savedJournal) document.getElementById('spell-journal').value = savedJournal;
+        }
+
+        function clearAltar() {
+            if (!confirm(tr().messages.clearConfirm)) return;
+            state.items = [];
+            state.selectedItemId = null;
+            renderAll();
+            persistNow();
+        }
+
+        function clearJournal() {
+            if (!confirm(tr().messages.clearJournalConfirm)) return;
+            document.getElementById('spell-journal').value = '';
+            localStorage.removeItem('cyber_altar_journal');
+        }
+
+        // =====================================================================
+        // 이벤트 바인딩 & 초기화
+        // =====================================================================
+        function setupEventListeners() {
+            const $ = id => document.getElementById(id);
+
+            // 빈 곳 클릭 → 선택 해제
+            $('altar-workspace').addEventListener('click', (e) => {
+                if (e.target.id === 'altar-workspace' || e.target.id === 'altar-canvas') {
                     state.selectedItemId = null;
-                    document.getElementById('item-inspector').classList.add('hidden');
-
-                    if (state.items.length === 0) {
-                        document.getElementById('empty-notice').classList.remove('opacity-0');
-                    }
+                    document.querySelectorAll('.altar-item').forEach(el => el.classList.remove('selected'));
+                    refreshInspector();
                 }
             });
 
-            // 테마 변경 버튼
-            document.getElementById('theme-btn').addEventListener('click', () => {
-                const currentIdx = themes.indexOf(`theme-${state.theme}`);
-                const nextIdx = (currentIdx + 1) % themes.length;
-                
-                document.body.classList.remove(...themes);
-                state.theme = themes[nextIdx].replace('theme-', '');
-                document.body.classList.add(themes[nextIdx]);
+            // 룬
+            $('rune-btn').addEventListener('click', () => { $('rune-modal').classList.remove('hidden'); drawRunes('yesno'); });
+            $('close-rune-modal-btn').addEventListener('click', () => $('rune-modal').classList.add('hidden'));
+            $('send-to-journal-btn').addEventListener('click', sendRuneToJournal);
+
+            // 파일
+            $('export-btn').addEventListener('click', exportAltarData);
+            $('import-btn').addEventListener('click', () => $('file-input').click());
+            $('file-input').addEventListener('change', importAltarData);
+
+            // 인스펙터
+            $('rotation-slider').addEventListener('input', (e) => updateItem(state.selectedItemId, { rotation: parseInt(e.target.value, 10) || 0 }));
+            $('rotate-45-btn').addEventListener('click', () => {
+                const item = findItem(state.selectedItemId);
+                if (item) updateItem(item.id, { rotation: (item.rotation + 45) % 360 });
+            });
+            $('candle-color-input').addEventListener('input', (e) => {
+                if (HEX_COLOR.test(e.target.value)) updateItem(state.selectedItemId, { color: e.target.value });
+            });
+            $('inspector-toggle-btn').addEventListener('click', () => {
+                const item = findItem(state.selectedItemId);
+                if (item) updateItem(item.id, { active: !item.active });
+            });
+            $('inspector-delete-btn').addEventListener('click', () => { if (state.selectedItemId) removeItem(state.selectedItemId); });
+
+            // 테마
+            $('theme-btn').addEventListener('click', () => {
+                const idx = THEME_NAMES.indexOf(state.theme);
+                setTheme(THEME_NAMES[(idx + 1) % THEME_NAMES.length]);
             });
 
-            // 모달 이벤트
-            const guideModal = document.getElementById('guide-modal');
-            document.getElementById('guide-btn').addEventListener('click', () => guideModal.classList.remove('hidden'));
-            document.getElementById('close-guide-btn').addEventListener('click', () => guideModal.classList.add('hidden'));
-            document.getElementById('confirm-guide-btn').addEventListener('click', () => guideModal.classList.add('hidden'));
+            // 가이드 모달
+            $('guide-btn').addEventListener('click', () => $('guide-modal').classList.remove('hidden'));
+            $('close-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
+            $('confirm-guide-btn').addEventListener('click', () => $('guide-modal').classList.add('hidden'));
 
-            document.getElementById('crystal-select-btn').addEventListener('click', () => openCrystalModal());
-            document.getElementById('close-crystal-modal-btn').addEventListener('click', () => document.getElementById('crystal-modal').classList.add('hidden'));
-            document.getElementById('apply-custom-crystal-btn').addEventListener('click', applyCustomCrystalName);
+            // 원석 모달 (프리셋 목록은 이벤트 위임: 다시 그려도 리스너 1개)
+            $('crystal-select-btn').addEventListener('click', () => openCrystalModal());
+            $('close-crystal-modal-btn').addEventListener('click', closeCrystalModal);
+            $('apply-custom-crystal-btn').addEventListener('click', applyCustomCrystalName);
+            $('crystal-preset-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-preset-id]');
+                if (btn) applyCrystalPreset(btn.dataset.presetId);
+            });
 
-            // 리추얼 노트 저장
-            const journal = document.getElementById('spell-journal');
-            const journalStatus = document.getElementById('journal-status');
+            // 리추얼 노트 자동 저장
+            const journal = $('spell-journal');
+            const journalStatus = $('journal-status');
             let timeout = null;
             journal.addEventListener('input', () => {
-                journalStatus.innerText = translations[currentLang].journal.saving;
+                journalStatus.textContent = tr().journal.saving;
                 clearTimeout(timeout);
                 timeout = setTimeout(() => {
-                    localStorage.setItem('cyber_altar_journal', journal.value);
-                    journalStatus.innerText = translations[currentLang].journal.saved;
+                    try { localStorage.setItem('cyber_altar_journal', journal.value); } catch (e) { /* 무시 */ }
+                    journalStatus.textContent = tr().journal.saved;
                 }, 800);
             });
         }
 
-        // --- 9. 저장 & 로드 ---
-        function saveAltarLayout() {
-            localStorage.setItem('cyber_altar_layout', JSON.stringify(state.items));
-            localStorage.setItem('cyber_altar_theme', state.theme);
-            alert(translations[currentLang].messages.saved);
-        }
-
-        function loadSavedState() {
-            const savedLayout = localStorage.getItem('cyber_altar_layout');
-            const savedJournal = localStorage.getItem('cyber_altar_journal');
-            const savedTheme = localStorage.getItem('cyber_altar_theme');
-
-            if (savedTheme) {
-                state.theme = savedTheme;
-                document.body.classList.remove(...themes);
-                document.body.classList.add(`theme-${savedTheme}`);
-            }
-
-            if (savedJournal) {
-                document.getElementById('spell-journal').value = savedJournal;
-            }
-
-            if (savedLayout) {
-                const items = JSON.parse(savedLayout);
-                if (items.length > 0) {
-                    document.getElementById('empty-notice').classList.add('opacity-0');
-                    items.forEach(item => addAltarItem(item.type, item));
-                }
-            }
-        }
-
-        function clearAltar() {
-            if (confirm(translations[currentLang].messages.clearConfirm)) {
-                document.getElementById('altar-canvas').innerHTML = '';
-                state.items = [];
-                state.selectedItemId = null;
-                document.getElementById('item-inspector').classList.add('hidden');
-                document.getElementById('empty-notice').classList.remove('opacity-0');
-                localStorage.removeItem('cyber_altar_layout');
-            }
-        }
-
-        function clearJournal() {
-            if (confirm(translations[currentLang].messages.clearJournalConfirm)) {
-                document.getElementById('spell-journal').value = '';
-                localStorage.removeItem('cyber_altar_journal');
-            }
-        }
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshIcons();
+            setupEventListeners();
+            loadSavedState();                         // 1) 상태 복원
+            loadLanguageData(getInitialLanguage());   // 2) 언어 적용 → 전체 렌더
+        });
     </script>
 </body>
 </html>
