@@ -1,4 +1,4 @@
-// 사용법:  node test-logic.mjs digital_altar.html
+// 사용법:  node test-logic.mjs index.html
 // HTML 안의 "// @logic-start" ~ "// @logic-end" 구간만 잘라 Node에서 실행합니다.
 // 모든 테스트가 통과하면 종료 코드 0, 하나라도 실패하면 1 (CI에서 그대로 쓸 수 있음)
 import { readFileSync } from 'node:fs';
