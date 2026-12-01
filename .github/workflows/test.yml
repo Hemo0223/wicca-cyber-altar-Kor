@@ -11,7 +11,7 @@ on:                          # 언제 실행할지
 
 jobs:
   test:
-    runs-on: ubuntu-latest   # GitHub이 빌려주는 리눅스 가상 머신에서 실행
+    runs-on: ubuntu-latest
     steps:
       - name: 저장소 코드 내려받기
         uses: actions/checkout@v6
@@ -22,5 +22,4 @@ jobs:
           node-version: 24
 
       - name: 로직 테스트 실행
-        run: node test-logic.mjs digital_altar.html
-        # 테스트가 하나라도 실패하면 종료 코드 1 → 이 단계가 빨간 X로 표시됨
+        run: node test-logic.mjs index.html
