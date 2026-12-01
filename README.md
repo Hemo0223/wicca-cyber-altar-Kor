@@ -23,7 +23,7 @@
 
 ## 실행 방법
 
-`digital_altar.html`을 브라우저로 열면 됩니다.
+`index.html`을 브라우저로 열면 됩니다.
 
 ## 테스트
 
@@ -31,7 +31,7 @@
 
 ```bash
 # 터미널 (Node.js 18 이상)
-node test-logic.mjs digital_altar.html
+node test-logic.mjs index.html
 ```
 
 ```js
