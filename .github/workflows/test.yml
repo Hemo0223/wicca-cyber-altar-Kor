@@ -1,0 +1,26 @@
+# GitHub Actions 워크플로: 코드를 올릴 때마다 로직 테스트를 자동 실행
+# 이 파일 위치: 저장소 루트 .github/workflows/ 폴더
+
+name: Logic                  # Actions 탭에 표시될 이름
+
+on:                          # 언제 실행할지
+  push:
+    branches: [main]         # main 브랜치에 push할 때
+  pull_request:              # PR을 만들거나 PR에 커밋을 추가할 때
+  workflow_dispatch:         # Actions 탭에서 "Run workflow" 버튼으로 수동 실행
+
+jobs:
+  test:
+    runs-on: ubuntu-latest   # GitHub이 빌려주는 리눅스 가상 머신에서 실행
+    steps:
+      - name: 저장소 코드 내려받기
+        uses: actions/checkout@v6
+
+      - name: Node.js 설치
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: 로직 테스트 실행
+        run: node test-logic.mjs digital_altar.html
+        # 테스트가 하나라도 실패하면 종료 코드 1 → 이 단계가 빨간 X로 표시됨
