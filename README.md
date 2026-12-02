@@ -3,6 +3,7 @@
 ![Logic Tests](https://github.com/Hemo0223/wicca-cyber0alter-Kor/actions/workflows/test.yml/badge.svg)
 
 바로 사용하기 -> (https://hemo0223.github.io/wicca-cyber-altar-Kor/)
+
 솔리터리 위칸을 위한 웹 기반 가상 제단입니다. 의식 도구를 배치하고, 달의 위상과 사밧(Wheel of the Year)을 확인하고, 엘더 푸사르크 룬 점을 보고, 리추얼 노트를 기록할 수 있습니다.
 
 설치나 빌드 없이 HTML 파일 하나로 동작합니다.
